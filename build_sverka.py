@@ -120,13 +120,16 @@ PAGE = f"""<!DOCTYPE html>
 .num .big{{font:700 30px/1.1 Georgia,serif}}
 .num .big i{{font-style:normal;color:#a33}}
 .num .lab{{font-size:12.5px;color:var(--mut);margin-top:4px}}
-table.sv{{width:100%;border-collapse:collapse;margin:14px 0 34px;font-size:14px}}
+.wrap{{overflow-x:auto;margin:14px 0 34px;border:1px solid var(--line);border-radius:10px}}
+table.sv{{width:100%;min-width:1020px;border-collapse:collapse;font-size:14px;table-layout:fixed}}
+table.sv col.c1{{width:72px}} table.sv col.c2{{width:300px}} table.sv col.c3{{width:150px}}
+table.sv col.c4{{width:34px}} table.sv col.c5{{width:150px}} table.sv col.c6{{width:auto}}
 table.sv th{{text-align:left;font:600 12px/1.4 ui-sans-serif,sans-serif;color:var(--mut);
  border-bottom:1.5px solid var(--line);padding:8px 10px;vertical-align:bottom}}
 table.sv td{{border-bottom:1px solid var(--line);padding:11px 10px;vertical-align:top}}
 tr.hard{{background:rgba(192,57,43,.045)}}
 td.id{{font:600 12px ui-monospace,monospace;color:var(--mut);white-space:nowrap}}
-td.txt{{max-width:420px;line-height:1.5}}
+td.txt{{line-height:1.5;overflow-wrap:break-word}}
 td.arr{{color:var(--mut);text-align:center}}
 td.was,td.now{{white-space:nowrap}}
 .st{{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:600}}
@@ -140,7 +143,7 @@ td.was,td.now{{white-space:nowrap}}
 .art{{display:inline-block;font:600 11px ui-monospace,monospace;background:var(--othbg);
  border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:0 4px 3px 0}}
 .art.none{{color:#a33;background:#f8e9e7}}
-.g{{font-size:12px;color:var(--mut);line-height:1.5;max-width:460px}}
+.g{{font-size:12px;color:var(--mut);line-height:1.5}}
 .kicker{{border-left:3px solid var(--accent,#8a6d3b);padding:4px 0 4px 16px;margin:18px 0 10px;
  font-size:15.5px;line-height:1.65;max-width:70ch}}
 </style>
@@ -170,18 +173,20 @@ FamilySearch по ней — это НЕ два источника. Указат
 по отдельности.</p>
 
 <h2>Утверждения</h2>
-<table class="sv">
+<div class="wrap"><table class="sv">
+<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
 <thead><tr><th>ID</th><th>Что утверждалось</th><th>Было</th><th></th><th>Стало</th><th>На чём стоит теперь</th></tr></thead>
 <tbody>
 {''.join(rows_c)}
-</tbody></table>
+</tbody></table></div>
 
 <h2>Родственные связи</h2>
-<table class="sv">
+<div class="wrap"><table class="sv">
+<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
 <thead><tr><th>ID</th><th>Связь</th><th>Было</th><th></th><th>Стало</th><th>На чём стоит теперь</th></tr></thead>
 <tbody>
 {''.join(rows_r)}
-</tbody></table>
+</tbody></table></div>
 
 <p class="kicker"><b>Что из этого следует.</b> Понижение — не потеря находок. Все люди, даты и записи
 остались на месте, ни одна строка метрики не отменена. Изменилась только честность подписи под ними.
