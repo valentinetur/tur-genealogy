@@ -333,7 +333,9 @@ function acard(id, role){
  ${role?`<div class="role">${role}</div>`:''}</div>`;
 }
 
-function sibBlock(id, seen){
+function sibBlock(id, seen, side){
+ /* братья и сёстры стоят В ТОМ ЖЕ РЯДУ, вплотную к своему родному человеку,
+    только мельче — чтобы прямой предок сразу выделялся. */
  const pr=parentsOf(id); if(!pr.length) return '';
  const sibs=new Set();
  pr.forEach(pp=>{ kidsOf(pp).forEach(c=>{ if(c!==id&&P[c]) sibs.add(c); }); });
@@ -347,7 +349,7 @@ function sibBlock(id, seen){
     ${kids.length?`<div class="sibkids fam">${kids.map(k=>acard(k)).join('')}</div>`:''}</div>`);
  });
  if(!out.length) return '';
- return `<div class="sibs"><div class="sibl">братья и сёстры</div>${out.join('')}</div>`;
+ return `<div class="sibs ${side}">${out.join('')}</div>`;
 }
 
 function anode(id, depth, seen){
@@ -358,13 +360,14 @@ function anode(id, depth, seen){
  const members=[id].concat(sps);
  const ups=[];
  members.forEach(m=>{ parentsOf(m).forEach(pp=>{ const h=anode(pp,depth+1,seen); if(h) ups.push(h); }); });
- const couple = acard(id) + sps.map(s=>'<span class="eq">&#9901;</span>'+acard(s)).join('');
+ const couple = '<span class="main">'+acard(id)+'</span>' +
+   sps.map(s=>'<span class="eq">&#9901;</span><span class="main">'+acard(s)+'</span>').join('');
  const tg = ups.length?`<button class="at" title="свернуть/развернуть предков">&minus;</button>`:'';
- const sb = members.map(m=>sibBlock(m,seen)).filter(Boolean).join('');
+ const left = sibBlock(id, seen, 'L');
+ const right = sps.map(m=>sibBlock(m,seen,'R')).filter(Boolean).join('');
  return `<div class="anode${depth>=4&&ups.length?' afold':''}">
    ${ups.length?`<div class="aparents">${ups.join('')}</div>`:''}
-   <div class="acouple">${couple}${tg}</div>
-   ${sb?`<div class="sibwrap">${sb}</div>`:''}</div>`;
+   <div class="acouple">${left}${couple}${tg}${right}</div></div>`;
 }
 
 (function(){
