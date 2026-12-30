@@ -33,6 +33,12 @@
 <button id="aexp" class="btn">Развернуть всё</button>
 <button id="acol" class="btn">Свернуть до четырёх колен</button>
 </div>
+<div class="ctl chk">
+<label><input type="checkbox" id="c-sib" checked> братья и сёстры предков</label>
+<label><input type="checkbox" id="c-fam"> их семьи: жёны, мужья, дети</label>
+<label><input type="checkbox" id="c-hyp" checked> показывать недоказанных</label>
+<label><input type="checkbox" id="c-small" checked> сжатые карточки у боковой родни</label>
+</div>
 <div id="rodtree"></div>
 </section>
 
@@ -176,6 +182,23 @@ function acard(id, role){
  ${role?`<div class="role">${role}</div>`:''}</div>`;
 }
 
+function sibBlock(id, seen){
+ const pr=parentsOf(id); if(!pr.length) return '';
+ const sibs=new Set();
+ pr.forEach(pp=>{ kidsOf(pp).forEach(c=>{ if(c!==id&&P[c]) sibs.add(c); }); });
+ const out=[];
+ [...sibs].forEach(sid=>{
+  if(seen.has(sid)) return; seen.add(sid);
+  const sp2=spouses(sid).filter(x=>!seen.has(x)); sp2.forEach(x=>seen.add(x));
+  const kids=kidsOf(sid).filter(k=>!seen.has(k)); kids.forEach(k=>seen.add(k));
+  out.push(`<div class="sib">
+    <div class="sibtop">${acard(sid)}${sp2.map(x=>'<span class="eq fam">&#9901;</span><span class="fam">'+acard(x)+'</span>').join('')}</div>
+    ${kids.length?`<div class="sibkids fam">${kids.map(k=>acard(k)).join('')}</div>`:''}</div>`);
+ });
+ if(!out.length) return '';
+ return `<div class="sibs"><div class="sibl">братья и сёстры</div>${out.join('')}</div>`;
+}
+
 function anode(id, depth, seen){
  if(!P[id]||seen.has(id)) return '';
  seen.add(id);
@@ -186,9 +209,11 @@ function anode(id, depth, seen){
  members.forEach(m=>{ parentsOf(m).forEach(pp=>{ const h=anode(pp,depth+1,seen); if(h) ups.push(h); }); });
  const couple = acard(id) + sps.map(s=>'<span class="eq">&#9901;</span>'+acard(s)).join('');
  const tg = ups.length?`<button class="at" title="свернуть/развернуть предков">&minus;</button>`:'';
+ const sb = members.map(m=>sibBlock(m,seen)).filter(Boolean).join('');
  return `<div class="anode${depth>=4&&ups.length?' afold':''}">
    ${ups.length?`<div class="aparents">${ups.join('')}</div>`:''}
-   <div class="acouple">${couple}${tg}</div></div>`;
+   <div class="acouple">${couple}${tg}</div>
+   ${sb?`<div class="sibwrap">${sb}</div>`:''}</div>`;
 }
 
 (function(){
@@ -200,6 +225,14 @@ function anode(id, depth, seen){
  if(co) co.onclick=()=>document.querySelectorAll('#rodtree .anode').forEach((n,i)=>{
    let d=0,q=n; while(q.parentElement){ if(q.parentElement.classList.contains('aparents')) d++; q=q.parentElement; }
    if(d>=4&&n.querySelector('.aparents')) n.classList.add('afold'); });
+ const box2=document.getElementById('rodtree');
+ const sync=()=>{ if(!box2) return;
+   box2.classList.toggle('nosib', !document.getElementById('c-sib').checked);
+   box2.classList.toggle('nofam', !document.getElementById('c-fam').checked);
+   box2.classList.toggle('nohyp', !document.getElementById('c-hyp').checked);
+   box2.classList.toggle('small', document.getElementById('c-small').checked); };
+ ['c-sib','c-fam','c-hyp','c-small'].forEach(i=>{const el=document.getElementById(i); if(el) el.onchange=sync;});
+ sync();
  document.addEventListener('click',e=>{
    const b=e.target.closest('.at'); if(!b) return;
    e.stopPropagation(); const n=b.closest('.anode'); n.classList.toggle('afold');

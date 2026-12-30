@@ -181,3 +181,19 @@ font-style:normal;margin-top:7px}
 .at:hover{background:var(--accent);color:#fff}
 .p.noparents{border-color:#c0392b;box-shadow:0 0 0 1px rgba(192,57,43,.25)}
 .role{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ===== боковая родня в восходящем древе ===== */
+.chk{flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.sibwrap{display:flex;justify-content:center;margin-top:6px}
+.sibs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;
+ border:1px dashed var(--line);border-radius:10px;padding:6px 8px;background:rgba(0,0,0,.015)}
+.sibl{font-size:11px;color:var(--muted);align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.06em}
+.sib{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sibtop{display:flex;align-items:center}
+.sibkids{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;border-top:1px solid var(--line);padding-top:4px}
+#rodtree.nosib .sibwrap{display:none}
+#rodtree.nofam .fam{display:none}
+#rodtree.nohyp .p.hyp{display:none}
+#rodtree.small .sibs .p{font-size:11px;padding:4px 6px;max-width:130px}
+#rodtree.small .sibs .p .s,#rodtree.small .sibs .p .pl{font-size:10px}
