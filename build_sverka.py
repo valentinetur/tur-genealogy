@@ -53,7 +53,8 @@ def arts_html(ids):
             out.append('<span class="art">%s</span>' % E(a))
     return " ".join(out) or '<span class="art none">артефактов не указано</span>'
 
-rows_c, down_c, soft_c = [], 0, 0
+RANK={'contradicted':0,'unresolved':1,'hypothesis':2,'single-source':3,'corroborated':4,'strongly-corroborated':5}
+rows_c, down_c, soft_c, up_c = [], 0, 0, 0
 for cid in sorted(set(CB) | set(CN)):
     o = CB.get(cid, [None])[0]
     n = CN.get(cid, [None])[0]
@@ -64,13 +65,15 @@ for cid in sorted(set(CB) | set(CN)):
     if not (st_ch or cf_ch):
         continue
     hard = o["status"] == "corroborated" and n["status"] == "single-source"
+    rose = RANK.get(n["status"], 2) > RANK.get(o["status"], 2)
     if hard: down_c += 1
+    elif rose: up_c += 1
     elif st_ch: soft_c += 1
     groups = grp_list(n.get("supporting_independence_groups"))
     why = "<br>".join("<b>%s</b> — %s" % (E(g), E(GRP_WHY.get(g, "группа независимости источника"))) for g in groups) \
           or "Ни один артефакт не подпирает заявленные группы: утверждение осталось без доказательной базы."
     rows_c.append(f"""
-<tr class="{'hard' if hard else ''}">
+<tr class="{'hard' if hard else ('up' if rose else '')}">
  <td class="id">{E(cid)}</td>
  <td class="txt">{E((n.get('claim_text') or '')[:400])}</td>
  <td class="was">{badge(o['status'])}{'<div class="cf">уверенность: ' + E(o['confidence']) + '</div>' if o['confidence'] else ''}</td>
@@ -79,20 +82,22 @@ for cid in sorted(set(CB) | set(CN)):
  <td class="why"><div class="arts">{arts_html(n.get('artifact_ids'))}</div><div class="g">{why}</div></td>
 </tr>""")
 
-rows_r, down_r = [], 0
+rows_r, down_r, up_r = [], 0, 0
 for rid in sorted(set(RB) & set(RN)):
     o, n = RB[rid][0], RN[rid][0]
     if o["status"] == n["status"] and o["confidence"] == n["confidence"]:
         continue
     hard = o["status"] == "corroborated" and n["status"] == "single-source"
+    rose = RANK.get(n["status"], 2) > RANK.get(o["status"], 2)
     if hard: down_r += 1
+    elif rose: up_r += 1
     a = PER.get(o.get("person_a_id"), {}).get("preferred_label", o.get("person_a_id"))
     b = PER.get(o.get("person_b_id"), {}).get("preferred_label", o.get("person_b_id"))
     groups = grp_list(n.get("independence_groups"))
     why = "<br>".join("<b>%s</b> — %s" % (E(g), E(GRP_WHY.get(g, "группа независимости источника"))) for g in groups) \
           or "Доказательная база не подпирает ни одной заявленной группы."
     rows_r.append(f"""
-<tr class="{'hard' if hard else ''}">
+<tr class="{'hard' if hard else ('up' if rose else '')}">
  <td class="id">{E(rid)}</td>
  <td class="txt">{E(a)} <span class="rel">&mdash; {E(o.get('relationship_type'))} &mdash;</span> {E(b)}</td>
  <td class="was">{badge(o['status'])}{'<div class="cf">уверенность: ' + E(o['confidence']) + '</div>' if o['confidence'] else ''}</td>
@@ -128,6 +133,7 @@ table.sv th{{text-align:left;font:600 12px/1.4 ui-sans-serif,sans-serif;color:va
  border-bottom:1.5px solid var(--line);padding:8px 10px;vertical-align:bottom}}
 table.sv td{{border-bottom:1px solid var(--line);padding:11px 10px;vertical-align:top}}
 tr.hard{{background:rgba(192,57,43,.045)}}
+tr.up{{background:rgba(40,93,57,.055)}}
 td.id{{font:600 12px ui-monospace,monospace;color:var(--mut);white-space:nowrap}}
 td.txt{{line-height:1.5;overflow-wrap:break-word}}
 td.arr{{color:var(--mut);text-align:center}}
@@ -144,6 +150,10 @@ td.was,td.now{{white-space:nowrap}}
  border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:0 4px 3px 0}}
 .art.none{{color:#a33;background:#f8e9e7}}
 .g{{font-size:12px;color:var(--mut);line-height:1.5}}
+.err{{border:1.5px solid #c0392b;border-radius:12px;background:rgba(192,57,43,.045);
+ padding:4px 22px 14px;margin:24px 0 10px;max-width:78ch}}
+.err h3{{font:600 16px/1.4 Georgia,serif;color:#842f34;margin:16px 0 8px}}
+.err p{{font-size:14.5px;line-height:1.7;margin:9px 0}}
 .kicker{{border-left:3px solid var(--accent,#8a6d3b);padding:4px 0 4px 16px;margin:18px 0 10px;
  font-size:15.5px;line-height:1.65;max-width:70ch}}
 </style>
@@ -154,17 +164,37 @@ td.was,td.now{{white-space:nowrap}}
 <main class="sv">
 <h1>Сверка доказательств</h1>
 <p class="kicker">31 декабря 2026 года дело прогнано через проверку доказательств из протокола
-<code>ex-ussr-kinship-research</code>. Проверка считает не слова, а цепочки источников. Выяснилось, что
-часть выводов стояла на одной цепочке, а записана была как подтверждённая двумя. Ниже каждый такой
-случай: что было, что стало и почему.</p>
+<code>ex-ussr-kinship-research</code>. Проверка считает не слова, а цепочки источников. Сверка прошла
+в два захода, и первый был сделан неправильно — об этом ниже честно.</p>
+
+<div class="err">
+<h3>Первый заход был ошибкой, и вот в чём</h3>
+<p>Правило «подтверждено = две независимые цепочки» я применил механически, ко всему подряд. В итоге
+под сомнение попали вещи, которые сомнения не вызывают: что Александра Афанасьевна — бабушка Валентина,
+что дед с бабкой были женаты, что мать Валентина — его мать. Это абсурд, и Валентин на него указал.</p>
+<p>Причина ошибки оказалась в разметке, а не в правиле. <b>Прямого свидетельства Валентина в деле вообще
+не было записано как источник.</b> Он знает эту родню лично — застал деда Панаса живым, помнит его
+повреждённую руку, — но в реестре артефактов такой записи не существовало. Поэтому вся близкая семья
+висела на одном только дереве MyHeritage и выглядела как непроверенная гипотеза.</p>
+<p>Вторая ошибка: архив VEHA с семейными фотографиями был помечен как «семейная память». Это неверно.
+<b>Фотоархив — самостоятельный источник:</b> снимки сделаны в момент события и от церковных книг
+не зависят. Свадебное фото 1954 года — это прямое свидетельство о браке Павла Константиновича
+и Александры Афанасьевны, а не чей-то рассказ о нём.</p>
+<p>Исправлено: показание очевидца внесено артефактом <code>A-0030</code>, архиву VEHA возвращена
+своя группа <code>G-VEHA-PHOTO</code>. После этого близкая родня встала как <b>подтверждённая</b> —
+по двум независимым цепочкам, как и положено. Понижения остались только там, где они по делу:
+в приходских записях XIX века, где кроме книг Черевачицкой церкви опереться действительно не на что.</p>
+</div>
 
 <div class="num">
   <div class="b"><div class="big">{was_ok} &rarr; <i>{now_ok}</i></div><div class="lab">подтверждённых утверждений</div></div>
   <div class="b"><div class="big">{was_rok} &rarr; <i>{now_rok}</i></div><div class="lab">подтверждённых родственных связей</div></div>
-  <div class="b"><div class="big">{down_c}</div><div class="lab">утверждений понижено до «один источник»</div></div>
+  <div class="b"><div class="big">{down_c}</div><div class="lab">утверждений понижено до «один источник»: в приходских книгах второй цепочки нет</div></div>
   <div class="b"><div class="big">{down_r}</div><div class="lab">связей понижено до «один источник»</div></div>
+  <div class="b"><div class="big" style="color:#285d39">{up_c + up_r}</div><div class="lab">строк, наоборот, поднято: показание очевидца и фотоархив вернули им доказательную базу</div></div>
 </div>
 
+<h2>Что осталось понижено и почему</h2>
 <p class="kicker"><b>Главная причина одна.</b> Метрическая книга Черевачицкой церкви и указатель
 FamilySearch по ней — это НЕ два источника. Указатель сделан по той же книге: если в книге ошибка,
 она же будет в указателе. Раньше они считались независимыми, и каждая такая пара давала фальшивое

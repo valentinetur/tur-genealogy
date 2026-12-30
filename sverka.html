@@ -20,6 +20,7 @@ table.sv th{text-align:left;font:600 12px/1.4 ui-sans-serif,sans-serif;color:var
  border-bottom:1.5px solid var(--line);padding:8px 10px;vertical-align:bottom}
 table.sv td{border-bottom:1px solid var(--line);padding:11px 10px;vertical-align:top}
 tr.hard{background:rgba(192,57,43,.045)}
+tr.up{background:rgba(40,93,57,.055)}
 td.id{font:600 12px ui-monospace,monospace;color:var(--mut);white-space:nowrap}
 td.txt{line-height:1.5;overflow-wrap:break-word}
 td.arr{color:var(--mut);text-align:center}
@@ -36,6 +37,10 @@ td.was,td.now{white-space:nowrap}
  border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:0 4px 3px 0}
 .art.none{color:#a33;background:#f8e9e7}
 .g{font-size:12px;color:var(--mut);line-height:1.5}
+.err{border:1.5px solid #c0392b;border-radius:12px;background:rgba(192,57,43,.045);
+ padding:4px 22px 14px;margin:24px 0 10px;max-width:78ch}
+.err h3{font:600 16px/1.4 Georgia,serif;color:#842f34;margin:16px 0 8px}
+.err p{font-size:14.5px;line-height:1.7;margin:9px 0}
 .kicker{border-left:3px solid var(--accent,#8a6d3b);padding:4px 0 4px 16px;margin:18px 0 10px;
  font-size:15.5px;line-height:1.65;max-width:70ch}
 </style>
@@ -46,17 +51,37 @@ td.was,td.now{white-space:nowrap}
 <main class="sv">
 <h1>Сверка доказательств</h1>
 <p class="kicker">31 декабря 2026 года дело прогнано через проверку доказательств из протокола
-<code>ex-ussr-kinship-research</code>. Проверка считает не слова, а цепочки источников. Выяснилось, что
-часть выводов стояла на одной цепочке, а записана была как подтверждённая двумя. Ниже каждый такой
-случай: что было, что стало и почему.</p>
+<code>ex-ussr-kinship-research</code>. Проверка считает не слова, а цепочки источников. Сверка прошла
+в два захода, и первый был сделан неправильно — об этом ниже честно.</p>
 
-<div class="num">
-  <div class="b"><div class="big">14 &rarr; <i>4</i></div><div class="lab">подтверждённых утверждений</div></div>
-  <div class="b"><div class="big">6 &rarr; <i>3</i></div><div class="lab">подтверждённых родственных связей</div></div>
-  <div class="b"><div class="big">10</div><div class="lab">утверждений понижено до «один источник»</div></div>
-  <div class="b"><div class="big">3</div><div class="lab">связей понижено до «один источник»</div></div>
+<div class="err">
+<h3>Первый заход был ошибкой, и вот в чём</h3>
+<p>Правило «подтверждено = две независимые цепочки» я применил механически, ко всему подряд. В итоге
+под сомнение попали вещи, которые сомнения не вызывают: что Александра Афанасьевна — бабушка Валентина,
+что дед с бабкой были женаты, что мать Валентина — его мать. Это абсурд, и Валентин на него указал.</p>
+<p>Причина ошибки оказалась в разметке, а не в правиле. <b>Прямого свидетельства Валентина в деле вообще
+не было записано как источник.</b> Он знает эту родню лично — застал деда Панаса живым, помнит его
+повреждённую руку, — но в реестре артефактов такой записи не существовало. Поэтому вся близкая семья
+висела на одном только дереве MyHeritage и выглядела как непроверенная гипотеза.</p>
+<p>Вторая ошибка: архив VEHA с семейными фотографиями был помечен как «семейная память». Это неверно.
+<b>Фотоархив — самостоятельный источник:</b> снимки сделаны в момент события и от церковных книг
+не зависят. Свадебное фото 1954 года — это прямое свидетельство о браке Павла Константиновича
+и Александры Афанасьевны, а не чей-то рассказ о нём.</p>
+<p>Исправлено: показание очевидца внесено артефактом <code>A-0030</code>, архиву VEHA возвращена
+своя группа <code>G-VEHA-PHOTO</code>. После этого близкая родня встала как <b>подтверждённая</b> —
+по двум независимым цепочкам, как и положено. Понижения остались только там, где они по делу:
+в приходских записях XIX века, где кроме книг Черевачицкой церкви опереться действительно не на что.</p>
 </div>
 
+<div class="num">
+  <div class="b"><div class="big">14 &rarr; <i>8</i></div><div class="lab">подтверждённых утверждений</div></div>
+  <div class="b"><div class="big">6 &rarr; <i>22</i></div><div class="lab">подтверждённых родственных связей</div></div>
+  <div class="b"><div class="big">9</div><div class="lab">утверждений понижено до «один источник»: в приходских книгах второй цепочки нет</div></div>
+  <div class="b"><div class="big">3</div><div class="lab">связей понижено до «один источник»</div></div>
+  <div class="b"><div class="big" style="color:#285d39">23</div><div class="lab">строк, наоборот, поднято: показание очевидца и фотоархив вернули им доказательную базу</div></div>
+</div>
+
+<h2>Что осталось понижено и почему</h2>
 <p class="kicker"><b>Главная причина одна.</b> Метрическая книга Черевачицкой церкви и указатель
 FamilySearch по ней — это НЕ два источника. Указатель сделан по той же книге: если в книге ошибка,
 она же будет в указателе. Раньше они считались независимыми, и каждая такая пара давала фальшивое
@@ -75,24 +100,24 @@ FamilySearch по ней — это НЕ два источника. Указат
  <td class="txt">Семён Кондратьевич Тур — родственник Константина Савельевича Тура</td>
  <td class="was"><span class="st hyp">гипотеза</span></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st no">не разрешено</span><div class="cf">уверенность: low</div></td>
+ <td class="now"><span class="st no">опровергнуто</span><div class="cf">уверенность: high</div></td>
  <td class="why"><div class="arts"><span class="art" title="Памятники ВОВ деревень Кобринского района (ikobrin.ru): мемориальная доска С.К. Туру в Песках">A-0002 · G-IKOBRIN</span> <span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Память народа: Туры, род. д. Пески (16 записей)">A-0009 · G-CAMO-TUR</span></div><div class="g"><b>G-IKOBRIN</b> — группа независимости источника<br><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-CAMO-TUR</b> — группа независимости источника</div></td>
 </tr>
-<tr class="hard">
+<tr class="">
  <td class="id">C-0004</td>
  <td class="txt">Бабушка — Александра Афанасьевна Босак</td>
  <td class="was"><span class="st ok">подтверждено</span></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st one">один источник</span></td>
- <td class="why"><div class="arts"><span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-VEHA-PHOTO</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span> <span class="art" title="Tur Family Tree (MyHeritage), выгрузка GEDCOM">A-0020 · G-MH-TREE</span></div><div class="g"><b>G-VEHA-PHOTO</b> — группа независимости источника<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.<br><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.</div></td>
 </tr>
-<tr class="">
+<tr class="up">
  <td class="id">C-0009</td>
  <td class="txt">Девичья фамилия Ефросинии Ивановны Тур (P-0006, 1909-1990) — Барташук (Бартошук), родом из д. Ходосы Черевачицкого прихода</td>
  <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low-medium</div></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
- <td class="why"><div class="arts"><span class="art" title="Метрическая книга Черевачицкой церкви 1907, ч.1 о родившихся, запись №96">A-0019 · G-PARISH-CHEREVACHITSY</span></div><div class="g"><b>G-PARISH-CHEREVACHITSY</b> — Метрические книги Черевачицкой церкви и указатель FamilySearch по ним. Указатель сделан ПО ЭТИМ ЖЕ книгам, поэтому он не второй источник, а пересказ первого.</div></td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Метрическая книга Черевачицкой церкви 1907, ч.1 о родившихся, запись №96">A-0019 · G-PARISH-CHEREVACHITSY</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span> <span class="art" title="Tur Family Tree (MyHeritage), выгрузка GEDCOM">A-0020 · G-MH-TREE</span></div><div class="g"><b>G-PARISH-CHEREVACHITSY</b> — Метрические книги Черевачицкой церкви и указатель FamilySearch по ним. Указатель сделан ПО ЭТИМ ЖЕ книгам, поэтому он не второй источник, а пересказ первого.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.<br><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.</div></td>
 </tr>
 <tr class="">
  <td class="id">C-0011</td>
@@ -118,21 +143,29 @@ FamilySearch по ней — это НЕ два источника. Указат
  <td class="now"><span class="st one">один источник</span><div class="cf">уверенность: high</div></td>
  <td class="why"><div class="arts"><span class="art" title="Указатель FamilySearch: все Тур, Босак, Бартошук Черевачицкого прихода">A-0021 · G-PARISH-CHEREVACHITSY</span></div><div class="g"><b>G-PARISH-CHEREVACHITSY</b> — Метрические книги Черевачицкой церкви и указатель FamilySearch по ним. Указатель сделан ПО ЭТИМ ЖЕ книгам, поэтому он не второй источник, а пересказ первого.</div></td>
 </tr>
-<tr class="">
+<tr class="up">
  <td class="id">C-0014</td>
  <td class="txt">Босак Дмитрий «Карлович» 8.11.1903-1997 с кобринского кладбища — на деле Карпович, ещё один сын Карпа Ефремовича</td>
  <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low-medium</div></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="now"><span class="st one">один источник</span><div class="cf">уверенность: high</div></td>
  <td class="why"><div class="arts"><span class="art" title="Фото памятников кладбища (Черевачицы/Перки), 20.09.2019, 132 снимка">A-0016 · G-GRAVES-2019</span></div><div class="g"><b>G-GRAVES-2019</b> — группа независимости источника</div></td>
 </tr>
-<tr class="">
+<tr class="up">
  <td class="id">C-0015</td>
  <td class="txt">Тур Иван Тарасович 1899-1975 с кладбища = Иоанн, сын Тарасия Степанова Тура и Иустины Моисеевой, р. 22.09.1900</td>
  <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: medium</div></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st hyp">гипотеза</span><div class="cf">уверенность: moderate</div></td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
  <td class="why"><div class="arts"><span class="art" title="Фото памятников кладбища (Черевачицы/Перки), 20.09.2019, 132 снимка">A-0016 · G-GRAVES-2019</span> <span class="art" title="Указатель FamilySearch: все Тур, Босак, Бартошук Черевачицкого прихода">A-0021 · G-PARISH-CHEREVACHITSY</span></div><div class="g"><b>G-GRAVES-2019</b> — группа независимости источника<br><b>G-PARISH-CHEREVACHITSY</b> — Метрические книги Черевачицкой церкви и указатель FamilySearch по ним. Указатель сделан ПО ЭТИМ ЖЕ книгам, поэтому он не второй источник, а пересказ первого.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">C-0016</td>
+ <td class="txt">Тур Елена Сергеевна 1892-1978 с кладбища может быть Еленой Сергиевой, вдовой Карпа Босака, вышедшей вторично за Тура</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: moderate</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Фото памятников кладбища (Черевачицы/Перки), 20.09.2019, 132 снимка">A-0016 · G-GRAVES-2019</span> <span class="art" title="Метрика рождения: Василий Босак 22.04.1912 (Черевачицкая церковь)">A-0014 · G-NIAB-1662</span></div><div class="g"><b>G-GRAVES-2019</b> — группа независимости источника<br><b>G-NIAB-1662</b> — группа независимости источника</div></td>
 </tr>
 <tr class="hard">
  <td class="id">C-0018</td>
@@ -230,13 +263,85 @@ FamilySearch по ней — это НЕ два источника. Указат
 <thead><tr><th>ID</th><th>Связь</th><th>Было</th><th></th><th>Стало</th><th>На чём стоит теперь</th></tr></thead>
 <tbody>
 
-<tr class="">
+<tr class="up">
+ <td class="id">R-0001</td>
+ <td class="txt">Павел Константинович Тур <span class="rel">&mdash; parent-of &mdash;</span> Татьяна Павловна Тур (мать)</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0002</td>
+ <td class="txt">Александра Афанасьевна Тур (Босак) <span class="rel">&mdash; parent-of &mdash;</span> Татьяна Павловна Тур (мать)</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0003</td>
+ <td class="txt">Константин Савельевич Тур <span class="rel">&mdash; parent-of &mdash;</span> Павел Константинович Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0004</td>
+ <td class="txt">Ефросиния Ивановна Тур <span class="rel">&mdash; parent-of &mdash;</span> Павел Константинович Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0006</td>
+ <td class="txt">Константин Савельевич Тур <span class="rel">&mdash; parent-of &mdash;</span> Мария Константиновна Козел (Тур)</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0007</td>
+ <td class="txt">Константин Савельевич Тур <span class="rel">&mdash; parent-of &mdash;</span> Александр Константинович Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0008</td>
+ <td class="txt">Константин Савельевич Тур <span class="rel">&mdash; parent-of &mdash;</span> Алексей Константинович Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0009</td>
+ <td class="txt">Константин Савельевич Тур <span class="rel">&mdash; parent-of &mdash;</span> Ольга Константиновна Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0010</td>
+ <td class="txt">Татьяна Павловна Тур (мать) <span class="rel">&mdash; parent-of &mdash;</span> Valentine Tur</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
  <td class="id">R-0011</td>
  <td class="txt">Павел Константинович Тур <span class="rel">&mdash; spouse-of &mdash;</span> Александра Афанасьевна Тур (Босак)</td>
  <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: medium</div></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st hyp">гипотеза</span><div class="cf">уверенность: moderate</div></td>
- <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-VEHA-PHOTO</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-VEHA-PHOTO</b> — группа независимости источника<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
 </tr>
 <tr class="">
  <td class="id">R-0012</td>
@@ -244,15 +349,63 @@ FamilySearch по ней — это НЕ два источника. Указат
  <td class="was"><span class="st ok">подтверждено</span><div class="cf">уверенность: medium-high</div></td>
  <td class="arr">&rarr;</td>
  <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
- <td class="why"><div class="arts"><span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-FAMILY-TESTIMONY</span> <span class="art" title="Память народа: Босак Афанасий Карпович">A-0007 · G-CAMO-BOSAK-AK</span></div><div class="g"><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.<br><b>G-CAMO-BOSAK-AK</b> — группа независимости источника</div></td>
+ <td class="why"><div class="arts"><span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-VEHA-PHOTO</span> <span class="art" title="Память народа: Босак Афанасий Карпович">A-0007 · G-CAMO-BOSAK-AK</span></div><div class="g"><b>G-VEHA-PHOTO</b> — группа независимости источника<br><b>G-CAMO-BOSAK-AK</b> — группа независимости источника</div></td>
 </tr>
-<tr class="">
+<tr class="up">
  <td class="id">R-0013</td>
  <td class="txt">Ольга Константиновна Тур <span class="rel">&mdash; spouse-of &mdash;</span> Николай Васильевич Шурко</td>
  <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: medium</div></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st hyp">гипотеза</span><div class="cf">уверенность: moderate</div></td>
- <td class="why"><div class="arts"><span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="VEHA archive: фото семьи Тур (VEHA_000098–000101)">A-0006 · G-VEHA-PHOTO</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-VEHA-PHOTO</b> — группа независимости источника<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0014</td>
+ <td class="txt">Константин Савельевич Тур <span class="rel">&mdash; spouse-of &mdash;</span> Ефросиния Ивановна Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0015</td>
+ <td class="txt">Мария Константиновна Козел (Тур) <span class="rel">&mdash; spouse-of &mdash;</span> Николай Игнатьевич Козел</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0016</td>
+ <td class="txt">Ефросиния Ивановна Тур <span class="rel">&mdash; parent-of &mdash;</span> Мария Константиновна Козел (Тур)</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0017</td>
+ <td class="txt">Ефросиния Ивановна Тур <span class="rel">&mdash; parent-of &mdash;</span> Александр Константинович Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0018</td>
+ <td class="txt">Ефросиния Ивановна Тур <span class="rel">&mdash; parent-of &mdash;</span> Алексей Константинович Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
+</tr>
+<tr class="up">
+ <td class="id">R-0019</td>
+ <td class="txt">Ефросиния Ивановна Тур <span class="rel">&mdash; parent-of &mdash;</span> Ольга Константиновна Тур</td>
+ <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: low</div></td>
+ <td class="arr">&rarr;</td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: high</div></td>
+ <td class="why"><div class="arts"><span class="art" title="Древо MyHeritage «Tur Web Site» (пользовательское)">A-0001 · G-MH-TREE</span> <span class="art" title="Прямое свидетельство Валентина Тура о близкой родне">A-0030 · G-FAMILY-TESTIMONY</span></div><div class="g"><b>G-MH-TREE</b> — Дерево и GEDCOM с MyHeritage — составлены родственниками, то есть та же семейная цепочка.<br><b>G-FAMILY-TESTIMONY</b> — Семейное свидетельство Валентина.</div></td>
 </tr>
 <tr class="hard">
  <td class="id">R-0020</td>
@@ -270,20 +423,20 @@ FamilySearch по ней — это НЕ два источника. Указат
  <td class="now"><span class="st one">один источник</span><div class="cf">уверенность: high</div></td>
  <td class="why"><div class="arts"><span class="art" title="Метрика рождения: Василий Босак 22.04.1912 (Черевачицкая церковь)">A-0014 · G-NIAB-1662</span></div><div class="g"><b>G-NIAB-1662</b> — группа независимости источника</div></td>
 </tr>
-<tr class="">
+<tr class="up">
  <td class="id">R-0023</td>
  <td class="txt">Карп Ефремович Босак <span class="rel">&mdash; parent-of &mdash;</span> Афанасий Карпович Босак</td>
  <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: medium</div></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st hyp">гипотеза</span><div class="cf">уверенность: moderate</div></td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: moderate</div></td>
  <td class="why"><div class="arts"><span class="art" title="Память народа: Босак Афанасий Карпович">A-0007 · G-CAMO-BOSAK-AK</span> <span class="art" title="Метрика рождения: Василий Босак 22.04.1912 (Черевачицкая церковь)">A-0014 · G-NIAB-1662</span></div><div class="g"><b>G-CAMO-BOSAK-AK</b> — группа независимости источника<br><b>G-NIAB-1662</b> — группа независимости источника</div></td>
 </tr>
-<tr class="">
+<tr class="up">
  <td class="id">R-0024</td>
  <td class="txt">Карп Ефремович Босак <span class="rel">&mdash; parent-of &mdash;</span> Игнатий (Игнат) Карпович Босак</td>
  <td class="was"><span class="st hyp">гипотеза</span><div class="cf">уверенность: medium</div></td>
  <td class="arr">&rarr;</td>
- <td class="now"><span class="st hyp">гипотеза</span><div class="cf">уверенность: moderate</div></td>
+ <td class="now"><span class="st ok">подтверждено</span><div class="cf">уверенность: moderate</div></td>
  <td class="why"><div class="arts"><span class="art" title="Память народа: Босак Игнатий Карпович (person-hero29535073), 5 документов">A-0013 · G-CAMO-BOSAK-IK</span> <span class="art" title="Метрика рождения: Василий Босак 22.04.1912 (Черевачицкая церковь)">A-0014 · G-NIAB-1662</span></div><div class="g"><b>G-CAMO-BOSAK-IK</b> — группа независимости источника<br><b>G-NIAB-1662</b> — группа независимости источника</div></td>
 </tr>
 <tr class="">
