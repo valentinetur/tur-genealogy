@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Род Туров: древо и находки</title>
+<meta name="description" content="Тур, Барташук, Босак, Козел — Черевачицкий приход, Кобринский уезд. Интерактивное древо с источниками и сканами метрик.">
+<style>
+:root{--paper:#f5f1e8;--card:#fff;--ink:#2a2520;--mut:#796f61;--line:#c6b89f;
+--tur:#7b3f2a;--turbg:#f7e7db;--bos:#2f5d50;--bosbg:#dfeee7;
+--bar:#8a6414;--barbg:#f9f0d8;--koz:#564e6e;--kozbg:#eae6f1;--oth:#55606b;--othbg:#e8edf1;
+--add:#2f6b45;--del:#9b3b2e;--fix:#8a6414}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.55;
+font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+a{color:var(--tur)}
+header{padding:48px 20px 14px;text-align:center}
+.kick{letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--mut);
+font-family:ui-sans-serif,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:clamp(27px,4.3vw,46px);margin:.3em 0 .18em;font-weight:600}
+.sub{color:var(--mut);max-width:780px;margin:0 auto;font-size:16px}
+.upd{margin-top:14px;font:12px ui-sans-serif,-apple-system,sans-serif;color:var(--mut);
+letter-spacing:.05em}
+nav{position:sticky;top:0;z-index:40;background:rgba(245,241,232,.94);
+backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:9px 14px;text-align:center}
+nav a{margin:0 9px;font:13px ui-sans-serif,-apple-system,sans-serif;text-decoration:none;color:var(--mut)}
+nav a:hover{color:var(--tur)}
+main{max-width:1240px;margin:0 auto;padding:12px 18px 90px}
+h2{font-size:24px;margin:50px 0 5px;display:flex;align-items:center;gap:13px;font-weight:600}
+h2:after{content:"";flex:1;height:1px;background:var(--line)}
+.blurb{color:var(--mut);font-size:15px;max-width:820px;margin:0 0 18px}
+/* tree */
+.tblock{margin:22px 0 10px}
+.ttitle{font:600 11px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.14em;
+text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.cols{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:9px;min-width:212px}
+.gl{font:10px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.1em;
+text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:2px}
+.p{border:1.4px solid var(--line);background:var(--card);border-radius:9px;padding:9px 11px;
+cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:0 1px 3px rgba(90,70,48,.12)}
+.p:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(90,70,48,.22)}
+.p.tur{background:var(--turbg);border-color:var(--tur)}
+.p.bos{background:var(--bosbg);border-color:var(--bos)}
+.p.bar{background:var(--barbg);border-color:var(--bar)}
+.p.koz{background:var(--kozbg);border-color:var(--koz)}
+.p.oth{background:var(--othbg);border-color:var(--oth)}
+.p.hyp{border-style:dashed}
+.p .n{font-size:14.2px;font-weight:600;line-height:1.24}
+.p .s{font:12px ui-sans-serif,-apple-system,sans-serif;color:var(--mut);margin-top:2px}
+.p .pl{font-size:11.6px;font-style:italic;color:var(--mut)}
+.mk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.mk.doc{background:var(--add)} .mk.hyp{background:#c79a2a} .mk.dna{background:#7a5fa8} .mk.hid{background:#9a9a9a}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font:12.5px ui-sans-serif,-apple-system,sans-serif;
+color:var(--mut);margin:6px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+/* panel */
+.ov{position:fixed;inset:0;background:rgba(30,24,18,.5);z-index:60;display:none}
+.ov.on{display:block}
+.pan{position:fixed;top:0;right:0;height:100%;width:min(640px,100%);background:var(--paper);
+z-index:61;overflow-y:auto;box-shadow:-6px 0 30px rgba(0,0,0,.3);transform:translateX(100%);
+transition:transform .22s ease;padding:22px 26px 70px}
+.pan.on{transform:translateX(0)}
+.close{position:absolute;top:14px;right:18px;font-size:26px;line-height:1;color:var(--mut);
+cursor:pointer;background:none;border:none}
+.pan h3{font-size:25px;margin:6px 0 2px;font-weight:600;padding-right:36px}
+.pan .meta{color:var(--mut);font-size:15px;margin-bottom:14px}
+.pan h4{font:600 10.5px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.14em;
+text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
+.pan ul{margin:0;padding-left:19px} .pan li{margin-bottom:7px;font-size:15px}
+.pan .srcl{list-style:none;padding:0}
+.pan .srcl li{background:var(--card);border:1px solid var(--line);border-radius:7px;
+padding:9px 12px;font-size:14px;margin-bottom:7px}
+.pan img{width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;display:block}
+.cap{font-size:13px;color:var(--mut);margin:6px 0 16px;font-style:italic}
+.rel{display:flex;flex-wrap:wrap;gap:7px}
+.rel b{font:600 13px ui-sans-serif,-apple-system,sans-serif;background:var(--card);
+border:1px solid var(--line);border-radius:14px;padding:4px 11px;cursor:pointer;font-weight:500}
+.rel b:hover{border-color:var(--tur);color:var(--tur)}
+/* lists */
+.f{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--add);
+border-radius:8px;padding:12px 15px;margin-bottom:10px}
+.f.minus{border-left-color:var(--del)} .f.fix{border-left-color:var(--fix)}
+.f .d{font:11.5px ui-sans-serif,-apple-system,sans-serif;color:var(--mut);letter-spacing:.06em}
+.f .t{font-weight:600;font-size:16px;margin:2px 0 4px}
+.f .x{font-size:14.6px;color:#4a4238}
+table{width:100%;border-collapse:collapse;font-size:14.2px;background:var(--card);margin:12px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#ece4d4;font-size:12.4px;letter-spacing:.04em}
+tr.ok td:first-child{border-left:4px solid var(--add)}
+tr.no td:first-child{border-left:4px solid var(--del)}
+tr.gap td:first-child{border-left:4px solid #c79a2a}
+tr.want td:first-child{border-left:4px solid #7a5fa8}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 17px;margin-bottom:12px}
+.cl .d{font:600 12px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.08em;color:var(--mut);margin-bottom:9px}
+.cl li{margin-bottom:6px;font-size:14.6px;list-style:none}
+.cl li span{font:600 9.5px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.08em;
+text-transform:uppercase;padding:2px 6px;border-radius:3px;margin-right:8px;color:#fff}
+.cl li span.add{background:var(--add)} .cl li span.del{background:var(--del)} .cl li span.fix{background:var(--fix)}
+.cl ul{padding:0;margin:0}
+.warn{background:#fdf6e3;border:1px solid #ddc98f;border-left:4px solid #c79a2a;
+border-radius:8px;padding:13px 16px;margin:16px 0;font-size:14.8px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:34px 20px 60px;border-top:1px solid var(--line);margin-top:50px}
+@media(max-width:700px){.pan{width:100%}.col{min-width:190px}}
+</style></head><body>
+
+<header>
+<div class="kick">Черевачицкий приход · Кобринский уезд · Гродненская губерния</div>
+<h1>Род Туров: древо и находки</h1>
+<p class="sub">Тур, Барташук, Босак и Козел — четыре крестьянских рода из деревень Пески, Ходосы,
+Перки и Литвинки. Нажми на человека, чтобы увидеть, что о нём известно и откуда это взято.</p>
+<div class="upd">Обновлено: <b id="upd"></b></div>
+</header>
+
+<nav>
+<a href="#tree">Древо</a><a href="#side">Боковые ветви</a><a href="#find">Находки</a>
+<a href="#films">Плёнки</a><a href="#letters">Запросы</a><a href="#log">Журнал</a>
+</nav>
+
+<main>
+<section id="tree">
+<h2>Древо</h2>
+<p class="blurb">Младшее поколение слева, предки правее. Данные о ныне живущих не публикуются.</p>
+<div class="legend">
+<span><i class="mk doc"></i>есть документ</span>
+<span><i class="mk hyp"></i>гипотеза, документа нет</span>
+<span><i class="mk dna"></i>подтверждено ДНК</span>
+<span><i class="mk hid"></i>данные скрыты</span>
+</div>
+<div id="trees"></div>
+</section>
+
+<section id="side">
+<h2>Боковые ветви и однофамильцы</h2>
+<p class="blurb">Люди того же прихода, чьё родство с прямой линией либо доказано вбок,
+либо пока не установлено.</p>
+<div id="sides"></div>
+</section>
+
+<section id="find">
+<h2>Находки</h2>
+<p class="blurb">Новые сверху. Опровергнутые версии остаются здесь же, чтобы не искать их заново.</p>
+<div id="findings"></div>
+</section>
+
+<section id="films">
+<h2>Плёнки и книги прихода</h2>
+<p class="blurb">Коллекция FamilySearch «Belarus, Grodno, Church Books, 1649–1915».
+Зелёным — проверено и наше, красным — проверено и чужое, жёлтым — дыра, фиолетовым — то, чего ещё нет.</p>
+<div class="warn"><b>Указатель FamilySearch неполон даже за покрытые годы.</b>
+Метрика Константина 1899 года прочитана нами по кадру, но в поисковом указателе её нет.
+Значит, «записи нет в указателе» не равно «записи не существует». Любой вывод от обратного здесь слабый.</div>
+<table id="filmt"><tr><th style="width:190px">Плёнка / источник</th><th style="width:150px">Годы</th><th>Что это</th></tr></table>
+</section>
+
+<section id="letters">
+<h2>Запросы в архивы</h2>
+<p class="blurb">Что отправлено и что из этого вернулось.</p>
+<table id="lett"><tr><th style="width:150px">Дата</th><th style="width:270px">Куда</th><th style="width:95px">Статус</th><th>Что именно</th></tr></table>
+</section>
+
+<section id="log">
+<h2>Журнал изменений</h2>
+<p class="blurb">Что добавлено, исправлено и удалено на сайте, с датами.</p>
+<div id="chlog"></div>
+</section>
+
+<div class="warn" style="margin-top:40px">Ни одна связь пока не подтверждена двумя независимыми
+источниками. Фамильные фотографии, письма и сведения о ныне живущих родственниках здесь не публикуются.</div>
+</main>
+
+<div class="ov" id="ov"></div>
+<aside class="pan" id="pan"><button class="close" id="cl">&times;</button><div id="pc"></div></aside>
+
+<script src="data.js"></script>
+<script>
+document.getElementById('upd').textContent = UPDATED;
+const esc = s => String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function card(id){const p=P[id]; if(!p) return '';
+ return `<div class="p ${p.line||'oth'} ${p.st==='hyp'?'hyp':''}" data-id="${id}">
+ <div class="n"><i class="mk ${p.st||'doc'}"></i>${esc(p.n)}</div>
+ <div class="s">${esc(p.sub||'')}</div>${p.pl?`<div class="pl">${esc(p.pl)}</div>`:''}</div>`;}
+const tw=document.getElementById('trees');
+TREE.forEach(b=>{let h=`<div class="tblock"><div class="ttitle">${esc(b.t)}</div><div class="cols">`;
+ b.ids.forEach((g,i)=>{h+=`<div class="col"><div class="gl">${i===0?'младшие':'поколение '+i}</div>`+
+  g.map(card).join('')+'</div>';});
+ tw.insertAdjacentHTML('beforeend',h+'</div></div>');});
+const sw=document.getElementById('sides');
+SIDE.forEach(b=>{sw.insertAdjacentHTML('beforeend',
+ `<div class="tblock"><div class="ttitle">${esc(b.t)}</div><div class="chips">${b.ids.map(card).join('')}</div></div>`);});
+const fw=document.getElementById('findings');
+FINDINGS.forEach(f=>fw.insertAdjacentHTML('beforeend',
+ `<div class="f ${f.k==='plus'?'':f.k}"><div class="d">${esc(f.d)}</div>
+  <div class="t">${esc(f.t)}</div><div class="x">${esc(f.x)}</div></div>`));
+const ft=document.getElementById('filmt');
+FILMS.forEach(f=>ft.insertAdjacentHTML('beforeend',
+ `<tr class="${f.s}"><td><b>${esc(f.n)}</b></td><td>${esc(f.y)}</td><td>${esc(f.x)}</td></tr>`));
+const lt=document.getElementById('lett');
+LETTERS.forEach(l=>lt.insertAdjacentHTML('beforeend',
+ `<tr><td>${esc(l.d)}</td><td><b>${esc(l.t)}</b></td><td>${esc(l.s)}</td><td>${esc(l.x)}</td></tr>`));
+const cw=document.getElementById('chlog');
+CHANGELOG.forEach(c=>cw.insertAdjacentHTML('beforeend',
+ `<div class="cl"><div class="d">${esc(c.d)}</div><ul>${c.items.map(i=>
+  `<li><span class="${i.k}">${i.k==='add'?'добавлено':i.k==='del'?'удалено':'исправлено'}</span>${esc(i.x)}</li>`).join('')}</ul></div>`));
+
+const ov=document.getElementById('ov'),pan=document.getElementById('pan'),pc=document.getElementById('pc');
+function who(id){const p=P[id];if(!p)return;
+ const rel=[]; (p.sp||[]).forEach(s=>P[s]&&rel.push(['супруг(а)',s]));
+ (p.ch||[]).forEach(s=>P[s]&&rel.push(['ребёнок',s]));
+ Object.values(P).forEach(q=>{if((q.ch||[]).includes(id))rel.push(['родитель',q.id]);});
+ let h=`<h3>${esc(p.n)}</h3><div class="meta">${esc(p.sub||'')}${p.pl?' · '+esc(p.pl):''}</div>`;
+ if(p.facts&&p.facts.length)h+=`<h4>Что известно</h4><ul>${p.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+ if(rel.length)h+=`<h4>Родственные связи</h4><div class="rel">${rel.map(r=>
+   `<b data-go="${r[1]}">${r[0]}: ${esc(P[r[1]].n)}</b>`).join('')}</div>`;
+ if(p.src&&p.src.length)h+=`<h4>Источники</h4><ul class="srcl">${p.src.map(s=>
+   `<li>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join('')}</ul>`;
+ if(p.img&&p.img.length)h+=`<h4>Документы</h4>`+p.img.map(i=>
+   `<a href="${i.s}" target="_blank"><img src="${i.s}" alt="" loading="lazy"></a><div class="cap">${esc(i.c)}</div>`).join('');
+ pc.innerHTML=h;ov.classList.add('on');pan.classList.add('on');pan.scrollTop=0;}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.p');if(c){who(c.dataset.id);return;}
+ const g=e.target.closest('[data-go]');if(g){who(g.dataset.go);return;}});
+function shut(){ov.classList.remove('on');pan.classList.remove('on');}
+ov.onclick=shut;document.getElementById('cl').onclick=shut;
+document.addEventListener('keydown',e=>e.key==='Escape'&&shut());
+</script>
+<footer>Собрано по метрическим книгам Черевачицкой церкви Святой Параскевы Пятницы.<br>
+Плёнки FamilySearch 007765690, 007765700, 007765701.<br>
+Личный исследовательский проект. Данные о ныне живущих не публикуются.</footer>
+</body></html>
