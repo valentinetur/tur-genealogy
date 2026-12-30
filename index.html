@@ -50,6 +50,18 @@ cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:0 1px 3px rg
 .p .pl{font-size:11.6px;font-style:italic;color:var(--mut)}
 .mk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .mk.doc{background:var(--add)} .mk.hyp{background:#c79a2a} .mk.dna{background:#7a5fa8} .mk.hid{background:#9a9a9a}
+.ctl{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0 6px}
+.btn{font:13px ui-sans-serif,-apple-system,sans-serif;background:var(--card);
+border:1px solid var(--line);border-radius:7px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--tur);color:var(--tur)}
+.q{flex:1;min-width:220px;font:14px ui-sans-serif,-apple-system,sans-serif;background:var(--card);
+border:1px solid var(--line);border-radius:7px;padding:8px 12px;color:var(--ink)}
+.qn{font:12.5px ui-sans-serif,-apple-system,sans-serif;color:var(--mut)}
+.tblock.fold .cols,.tblock.fold .chips{display:none}
+.ttitle{cursor:pointer;user-select:none}
+.ttitle .tg{display:inline-block;width:17px;color:var(--tur);font-weight:700}
+.p.dim{opacity:.17;filter:grayscale(1)}
+.p.hit{outline:2.5px solid var(--tur);outline-offset:2px}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font:12.5px ui-sans-serif,-apple-system,sans-serif;
 color:var(--mut);margin:6px 0 2px}
 .chips{display:flex;flex-wrap:wrap;gap:9px}
@@ -126,6 +138,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:34px 20px 60px;
 <span><i class="mk dna"></i>подтверждено ДНК</span>
 <span><i class="mk hid"></i>данные скрыты</span>
 </div>
+<div class="ctl">
+<button id="expand" class="btn">Развернуть всё</button>
+<button id="collapse" class="btn">Свернуть всё</button>
+<input id="q" class="q" type="search" placeholder="Поиск по имени, деревне, фамилии…">
+<span id="qn" class="qn"></span>
+</div>
 <div id="trees"></div>
 </section>
 
@@ -201,6 +219,29 @@ const cw=document.getElementById('chlog');
 CHANGELOG.forEach(c=>cw.insertAdjacentHTML('beforeend',
  `<div class="cl"><div class="d">${esc(c.d)}</div><ul>${c.items.map(i=>
   `<li><span class="${i.k}">${i.k==='add'?'добавлено':i.k==='del'?'удалено':'исправлено'}</span>${esc(i.x)}</li>`).join('')}</ul></div>`));
+
+
+document.querySelectorAll('.ttitle').forEach(t=>{
+ t.insertAdjacentHTML('afterbegin','<span class="tg">&minus;</span>');
+ t.onclick=()=>{const b=t.parentElement;b.classList.toggle('fold');
+  t.querySelector('.tg').innerHTML=b.classList.contains('fold')?'+':'&minus;';};});
+function foldAll(v){document.querySelectorAll('.tblock').forEach(b=>{
+ b.classList.toggle('fold',v);const g=b.querySelector('.tg');if(g)g.innerHTML=v?'+':'&minus;';});}
+document.getElementById('expand').onclick=()=>foldAll(false);
+document.getElementById('collapse').onclick=()=>foldAll(true);
+
+const qi=document.getElementById('q'),qn=document.getElementById('qn');
+function hay(id){const p=P[id];if(!p)return '';
+ return [p.n,p.sub,p.pl,...(p.facts||[])].join(' ').toLowerCase();}
+qi.oninput=()=>{const v=qi.value.trim().toLowerCase();
+ const cards=document.querySelectorAll('.p');
+ if(!v){cards.forEach(c=>c.classList.remove('dim','hit'));qn.textContent='';return;}
+ let n=0;const seen=new Set();
+ cards.forEach(c=>{const ok=hay(c.dataset.id).includes(v);
+  c.classList.toggle('dim',!ok);c.classList.toggle('hit',ok);
+  if(ok&&!seen.has(c.dataset.id)){seen.add(c.dataset.id);n++;}});
+ if(n)foldAll(false);
+ qn.textContent=n?`найдено: ${n}`:'ничего не найдено';};
 
 const ov=document.getElementById('ov'),pan=document.getElementById('pan'),pc=document.getElementById('pc');
 function who(id){const p=P[id];if(!p)return;
