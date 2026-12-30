@@ -129,10 +129,16 @@ function imgsOf(p){
 const hasScan = id => (P[id]&&(P[id].img||[]).length>0);
 
 /* ---------- карточка ---------- */
+function relLine(id){
+ const r=(typeof relText==='function')?relText(id):null;
+ if(!r) return '';
+ return `<div class="rel" title="${esc(r.t||'')}">${esc(r.n)}</div>`;
+}
 function card(id){const p=P[id]; if(!p) return '';
  const sc = hasScan(id)?'<i class="mk scanmk" title="есть скан"></i>':'';
  return `<div class="p ${p.line||'oth'} ${p.st==='hyp'?'hyp':''}" data-id="${id}">
  <div class="n"><i class="mk ${p.st||'doc'}"></i>${esc(p.n)}${sc}</div>
+ ${relLine(id)}
  <div class="s">${esc(p.sub||'')}</div>${p.pl?`<div class="pl">${esc(p.pl)}</div>`:''}</div>`;}
 
 /* ---------- построение дерева ---------- */
@@ -172,12 +178,157 @@ const PAR={};
 for(const id in P){ (P[id].ch||[]).forEach(c=>{ (PAR[c]=PAR[c]||[]).push(id); }); }
 const parentsOf = id => (PAR[id]||[]).filter(x=>P[x]);
 
+/* ================= КТО ЭТО ВАЛЕНТИНУ: расчёт степени родства =================
+   Считается по графу: ищется ближайший общий предок, от него две дистанции —
+   сколько колен вверх до него от Валентина (d1) и сколько вниз до человека (d2).
+   Для тех, кто кровного родства не имеет, подпись строится цепочкой через брак:
+   «жена двоюродного прадеда», «отец жены прадеда» и так далее. */
+const ME = Object.keys(P).find(k=>P[k].n==='Валентин Тур') || 'valentin';
+
+const FEMNAME = new Set(['мария','анна','параскева','параскевия','агафия','агата','елена','ирина','христина','христына','матрона','мотруна','евдокия','евфросиния','ефросиния','еифросиния','иулиания','июлиния','ульяна','юлиания','стефанида','магдалена','магдалина','варвара','зиновия','зеновия','домника','доминика','домна','фекла','фекля','феодора','феодосия','татиана','татьяна','александра','наталия','наталья','дария','дарья','соломония','синклитикия','гликерия','марта','мелания','меланiя','настасия','анастасия','надежда','вера','любовь','ксения','екатерина','катерина','пелагия','акилина','акулина','устина','иустина','харита','харитина','макрина','марина','ольга','олга','вассa','васса','лукия','лукiя','ефимия','евфимия','петронеля','марциянна','франциска','францишка','розалия','евгения','серафима','клавдия','зинаида','людмила','галина','валентина','нина','лидия','раиса','тамара','елисавета','елизавета','иулия','юлия','феврония','февронья','саломея','сусанна','иулитта','мавра','улита','агрипина','агриппина','иоанна','иванна','юстина','текля','ядвига','ванда','стефания','бронислава','владислава','казимира','леокадия','тереса','тереза','анеля','михалина','павлина','аполония','констанция','антонина','иустиния','доминикия','евтихия','гафия']);
+function isFem(id){
+ const p=P[id]; if(!p) return false;
+ if(p.sex) return p.sex==='f';
+ const n=(p.n||'').replace(/\(|\)/g,' ').trim();
+ if(/\b(овна|евна|инична|ична)\b/i.test(n)||/(овна|евна|инична|ична)\s/i.test(n)) return true;
+ if(/(овна|евна|инична|ична)$/i.test(n.split(/\s+/)[1]||'')) return true;
+ const first=(n.split(/\s+/)[0]||'').toLowerCase().replace(/[^а-яёa-z]/g,'');
+ if(FEMNAME.has(first)) return true;
+ const second=(n.split(/\s+/)[1]||'').toLowerCase();
+ if(/(ова|ева|ская|цкая|ина|ая)$/.test(second)&&!/(ич|ов|ев)$/.test(second)) return /а$/.test(first);
+ return false;
+}
+
+/* слова с родительным падежом */
+const W=(n,g)=>({n:n,g:g});
+function upW(k,f){ /* k колен вверх: 1 отец, 2 дед, 3 прадед, 4 прапрадед... */
+ if(k<=1) return f?W('мать','матери'):W('отец','отца');
+ if(k===2) return f?W('бабка','бабки'):W('дед','деда');
+ const pre='пра'.repeat(k-3);
+ return f?W(pre+'прабабка',pre+'прабабки'):W(pre+'прадед',pre+'прадеда');
+}
+function downW(k,f){ /* вниз: 1 сын, 2 внук, 3 правнук... */
+ if(k<=1) return f?W('дочь','дочери'):W('сын','сына');
+ if(k===2) return f?W('внучка','внучки'):W('внук','внука');
+ const pre='пра'.repeat(k-3);
+ return f?W(pre+'правнучка',pre+'правнучки'):W(pre+'правнук',pre+'правнука');
+}
+function ladW(diff,f){ /* в сторону и вверх: 0 брат, 1 дядя, 2 дед, 3 прадед... */
+ if(diff<=0) return f?W('сестра','сестры'):W('брат','брата');
+ if(diff===1) return f?W('тётя','тёти'):W('дядя','дяди');
+ return upW(diff,f);
+}
+function nepW(diff,f){ /* в сторону и вниз: 1 племянник, 2 внучатый племянник... */
+ const base=f?W('племянница','племянницы'):W('племянник','племянника');
+ if(diff<=1) return base;
+ const a=diff===2?(f?W('внучатая','внучатой'):W('внучатый','внучатого'))
+                 :(f?W('правнучатая','правнучатой'):W('правнучатый','правнучатого'));
+ return W(a.n+' '+base.n, a.g+' '+base.g);
+}
+const ADJ=['','двоюродный','троюродный','четвероюродный','пятиюродный','шестиюродный'];
+function adjW(i,f){ if(i<=0) return null; const b=ADJ[Math.min(i,5)];
+ return f?W(b.slice(0,-2)+'ая', b.slice(0,-2)+'ой'):W(b, b.slice(0,-2)+'ого'); }
+
+/* Родители для расчёта родства: к записанному отцу добавляется его жена,
+   если жена у него в книгах одна. Там, где жён две (Иван Евдокимович Барташук),
+   мать считать нельзя — такие случаи пропускаются. */
+function parents2(id){
+ const out=new Set(parentsOf(id));
+ parentsOf(id).forEach(pp=>{ const sp=(P[pp].sp||[]).filter(x=>P[x]);
+  if(sp.length===1) out.add(sp[0]); });
+ return [...out];
+}
+/* предки человека с глубиной */
+function ancMap(id){
+ const m={}; const st=[[id,0]];
+ while(st.length){ const [x,d]=st.pop();
+  if(m[x]!==undefined&&m[x]<=d) continue; m[x]=d;
+  if(d>14) continue;
+  parents2(x).forEach(pp=>st.push([pp,d+1]));
+ }
+ return m;
+}
+
+/* слово родства между якорем (его карта предков) и человеком */
+function bloodWord(anchorAnc, id){
+ const a=ancMap(id); let best=null;
+ for(const c in a){ if(anchorAnc[c]===undefined) continue;
+  const d1=anchorAnc[c], d2=a[c], sum=d1+d2;
+  if(!best||sum<best.sum||(sum===best.sum&&Math.abs(d1-d2)<Math.abs(best.d1-best.d2))) best={d1:d1,d2:d2,sum:sum,c:c};
+ }
+ if(!best) return null;
+ const f=isFem(id), d1=best.d1, d2=best.d2;
+ let w;
+ if(d1===0&&d2===0) w=W('он сам','него');
+ else if(d2===0) w=upW(d1,f);
+ else if(d1===0) w=downW(d2,f);
+ else if(d2===1&&d1>=3){
+  /* брат или сестра предка: «брат прапрабабки» понятнее, чем «двоюродный прапрадед».
+     Пол предка берётся с того ребёнка общего предка, который стоит в нашей линии. */
+  const link = kidsOf(best.c).find(k=>anchorAnc[k]===d1-1);
+  const pw = upW(d1-1, link?isFem(link):false);
+  w = f?W('сестра '+pw.g,'сестры '+pw.g):W('брат '+pw.g,'брата '+pw.g);
+ }
+ else {
+  const diff=d1-d2, mn=Math.min(d1,d2);
+  const core = diff>=0?ladW(diff,f):nepW(-diff,f);
+  let ai = mn-1;
+  if(diff>=2&&ai<1) ai=1;
+  if(ai<0) ai=0;
+  const a2=adjW(ai,f);
+  w = a2?W(a2.n+' '+core.n, a2.g+' '+core.g):core;
+ }
+ return {w:w, d1:d1, d2:d2, c:best.c};
+}
+
+/* Волны: сначала кровная родня Валентина, потом их супруги,
+   потом кровная родня каждого супруга — «дед жены прапрадеда» и так далее. */
+const RELX={};
+function buildRelX(){
+ const queue=[{id:ME, pre:null, lvl:0}];
+ let head=0;
+ while(head<queue.length){
+  const an=queue[head++]; if(an.lvl>3) continue;
+  const amap=ancMap(an.id);
+  const fresh=[];
+  for(const id in P){
+   if(RELX[id]) continue;
+   const b=bloodWord(amap,id); if(!b) continue;
+   if(id===ME){ RELX[id]={w:W('это ты','тебя'),t:'',lvl:0}; continue; }
+   if(an.lvl===0&&b.d1===0&&b.d2===0) continue;
+   const w = an.pre? W(b.w.n+' '+an.pre.g, b.w.g+' '+an.pre.g) : b.w;
+   const anc=P[b.c]?P[b.c].n:'';
+   const base=an.lvl===0?'Валентину':('родственнику: '+P[an.id].n);
+   RELX[id]={w:w, lvl:an.lvl,
+     t:'Общий предок — '+anc+'. От '+(an.lvl===0?'тебя':P[an.id].n)+' до него '+b.d1+' колен вверх, от этого человека — '+b.d2+' колен вверх.'};
+   fresh.push(id);
+  }
+  /* супруги найденных: новые якоря */
+  fresh.concat(an.lvl===0?[ME]:[]).forEach(id=>{
+   (P[id].sp||[]).forEach(sp=>{
+    if(!P[sp]||RELX[sp]) return;
+    const base=RELX[id]; if(!base) return;
+    const ww = isFem(sp)?W('жена','жены'):W('муж','мужа');
+    const w = W(ww.n+' '+base.w.g, ww.g+' '+base.w.g);
+    RELX[sp]={w:w, lvl:an.lvl+1, t:'Через брак: супруг(а) — '+P[id].n+', '+base.w.n+'.'};
+    queue.push({id:sp, pre:w, lvl:an.lvl+1});
+   });
+  });
+ }
+}
+function relText(id){
+ const r=RELX[id]; if(!r) return null;
+ return {n:r.w.n, t:r.t||''};
+}
+buildRelX();
+
 function acard(id, role){
  const p=P[id]; if(!p) return '';
  const sc = hasScan(id)?'<i class="mk scanmk" title="есть скан"></i>':'';
  const open = parentsOf(id).length? '' : ' noparents';
  return `<div class="p ${p.line||'oth'} ${p.st==='hyp'?'hyp':''}${open}" data-id="${id}">
  <div class="n"><i class="mk ${p.st||'doc'}"></i>${esc(p.n)}${sc}</div>
+ ${relLine(id)}
  <div class="s">${esc(p.sub||'')}</div>${p.pl?`<div class="pl">${esc(p.pl)}</div>`:''}
  ${role?`<div class="role">${role}</div>`:''}</div>`;
 }
