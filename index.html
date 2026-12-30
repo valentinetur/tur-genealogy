@@ -169,7 +169,7 @@ SIDE.forEach(b=>{
  const rest=ids.filter(x=>!seen.has(x));
  sw.insertAdjacentHTML('beforeend',
   `<div class="tblock"><div class="ttitle">${esc(b.t)}</div>
-   ${parts.length?`<div class="treewrap"><div class="tree">${parts.join('')}</div></div>`:''}
+   ${parts.length?`<div class="treewrap">${parts.map(x=>`<div class="tree">${x}</div>`).join('')}</div>`:''}
    ${rest.length?`<div class="chips">${rest.map(card).join('')}</div>`:''}</div>`);
 });
 
