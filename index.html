@@ -3,144 +3,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Род Туров: древо и находки</title>
 <meta name="description" content="Тур, Барташук, Босак, Козел — Черевачицкий приход, Кобринский уезд. Интерактивное древо с источниками и сканами метрик.">
-<style>
-:root{--paper:#f5f1e8;--card:#fff;--ink:#2a2520;--mut:#796f61;--line:#c6b89f;
---tur:#7b3f2a;--turbg:#f7e7db;--bos:#2f5d50;--bosbg:#dfeee7;
---bar:#8a6414;--barbg:#f9f0d8;--koz:#564e6e;--kozbg:#eae6f1;--oth:#55606b;--othbg:#e8edf1;
---add:#2f6b45;--del:#9b3b2e;--fix:#8a6414}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);line-height:1.55;
-font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-a{color:var(--tur)}
-header{padding:48px 20px 14px;text-align:center}
-.kick{letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--mut);
-font-family:ui-sans-serif,-apple-system,"Segoe UI",sans-serif}
-h1{font-size:clamp(27px,4.3vw,46px);margin:.3em 0 .18em;font-weight:600}
-.sub{color:var(--mut);max-width:780px;margin:0 auto;font-size:16px}
-.upd{margin-top:14px;font:12px ui-sans-serif,-apple-system,sans-serif;color:var(--mut);
-letter-spacing:.05em}
-nav{position:sticky;top:0;z-index:40;background:rgba(245,241,232,.94);
-backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:9px 14px;text-align:center}
-nav a{margin:0 9px;font:13px ui-sans-serif,-apple-system,sans-serif;text-decoration:none;color:var(--mut)}
-nav a:hover{color:var(--tur)}
-main{max-width:1240px;margin:0 auto;padding:12px 18px 90px}
-h2{font-size:24px;margin:50px 0 5px;display:flex;align-items:center;gap:13px;font-weight:600}
-h2:after{content:"";flex:1;height:1px;background:var(--line)}
-.blurb{color:var(--mut);font-size:15px;max-width:820px;margin:0 0 18px}
-/* tree */
-.tblock{margin:22px 0 10px}
-.ttitle{font:600 11px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.14em;
-text-transform:uppercase;color:var(--mut);margin-bottom:10px}
-.cols{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;align-items:flex-start}
-.col{display:flex;flex-direction:column;gap:9px;min-width:212px}
-.gl{font:10px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.1em;
-text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:2px}
-.p{border:1.4px solid var(--line);background:var(--card);border-radius:9px;padding:9px 11px;
-cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:0 1px 3px rgba(90,70,48,.12)}
-.p:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(90,70,48,.22)}
-.p.tur{background:var(--turbg);border-color:var(--tur)}
-.p.bos{background:var(--bosbg);border-color:var(--bos)}
-.p.bar{background:var(--barbg);border-color:var(--bar)}
-.p.koz{background:var(--kozbg);border-color:var(--koz)}
-.p.oth{background:var(--othbg);border-color:var(--oth)}
-.p.hyp{border-style:dashed}
-.p .n{font-size:14.2px;font-weight:600;line-height:1.24}
-.p .s{font:12px ui-sans-serif,-apple-system,sans-serif;color:var(--mut);margin-top:2px}
-.p .pl{font-size:11.6px;font-style:italic;color:var(--mut)}
-.mk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.mk.doc{background:var(--add)} .mk.hyp{background:#c79a2a} .mk.dna{background:#7a5fa8} .mk.hid{background:#9a9a9a}
-.ctl{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0 6px}
-.btn{font:13px ui-sans-serif,-apple-system,sans-serif;background:var(--card);
-border:1px solid var(--line);border-radius:7px;padding:7px 14px;cursor:pointer;color:var(--ink)}
-.btn:hover{border-color:var(--tur);color:var(--tur)}
-.q{flex:1;min-width:220px;font:14px ui-sans-serif,-apple-system,sans-serif;background:var(--card);
-border:1px solid var(--line);border-radius:7px;padding:8px 12px;color:var(--ink)}
-.qn{font:12.5px ui-sans-serif,-apple-system,sans-serif;color:var(--mut)}
-.tblock.fold .cols,.tblock.fold .chips{display:none}
-.ttitle{cursor:pointer;user-select:none}
-.ttitle .tg{display:inline-block;width:17px;color:var(--tur);font-weight:700}
-.p.dim{opacity:.17;filter:grayscale(1)}
-.p.hit{outline:2.5px solid var(--tur);outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font:12.5px ui-sans-serif,-apple-system,sans-serif;
-color:var(--mut);margin:6px 0 2px}
-.chips{display:flex;flex-wrap:wrap;gap:9px}
-/* panel */
-.ov{position:fixed;inset:0;background:rgba(30,24,18,.5);z-index:60;display:none}
-.ov.on{display:block}
-.pan{position:fixed;top:0;right:0;height:100%;width:min(640px,100%);background:var(--paper);
-z-index:61;overflow-y:auto;box-shadow:-6px 0 30px rgba(0,0,0,.3);transform:translateX(100%);
-transition:transform .22s ease;padding:22px 26px 70px}
-.pan.on{transform:translateX(0)}
-.close{position:absolute;top:14px;right:18px;font-size:26px;line-height:1;color:var(--mut);
-cursor:pointer;background:none;border:none}
-.pan h3{font-size:25px;margin:6px 0 2px;font-weight:600;padding-right:36px}
-.pan .meta{color:var(--mut);font-size:15px;margin-bottom:14px}
-.pan h4{font:600 10.5px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.14em;
-text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
-.pan ul{margin:0;padding-left:19px} .pan li{margin-bottom:7px;font-size:15px}
-.pan .srcl{list-style:none;padding:0}
-.pan .srcl li{background:var(--card);border:1px solid var(--line);border-radius:7px;
-padding:9px 12px;font-size:14px;margin-bottom:7px}
-.pan img{width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;display:block}
-.cap{font-size:13px;color:var(--mut);margin:6px 0 16px;font-style:italic}
-.rel{display:flex;flex-wrap:wrap;gap:7px}
-.rel b{font:600 13px ui-sans-serif,-apple-system,sans-serif;background:var(--card);
-border:1px solid var(--line);border-radius:14px;padding:4px 11px;cursor:pointer;font-weight:500}
-.rel b:hover{border-color:var(--tur);color:var(--tur)}
-/* lists */
-.f{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--add);
-border-radius:8px;padding:12px 15px;margin-bottom:10px}
-.f.minus{border-left-color:var(--del)} .f.fix{border-left-color:var(--fix)}
-.f .d{font:11.5px ui-sans-serif,-apple-system,sans-serif;color:var(--mut);letter-spacing:.06em}
-.f .t{font-weight:600;font-size:16px;margin:2px 0 4px}
-.f .x{font-size:14.6px;color:#4a4238}
-table{width:100%;border-collapse:collapse;font-size:14.2px;background:var(--card);margin:12px 0}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#ece4d4;font-size:12.4px;letter-spacing:.04em}
-tr.ok td:first-child{border-left:4px solid var(--add)}
-tr.no td:first-child{border-left:4px solid var(--del)}
-tr.gap td:first-child{border-left:4px solid #c79a2a}
-tr.want td:first-child{border-left:4px solid #7a5fa8}
-.cl{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 17px;margin-bottom:12px}
-.cl .d{font:600 12px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.08em;color:var(--mut);margin-bottom:9px}
-.cl li{margin-bottom:6px;font-size:14.6px;list-style:none}
-.cl li span{font:600 9.5px ui-sans-serif,-apple-system,sans-serif;letter-spacing:.08em;
-text-transform:uppercase;padding:2px 6px;border-radius:3px;margin-right:8px;color:#fff}
-.cl li span.add{background:var(--add)} .cl li span.del{background:var(--del)} .cl li span.fix{background:var(--fix)}
-.cl ul{padding:0;margin:0}
-.warn{background:#fdf6e3;border:1px solid #ddc98f;border-left:4px solid #c79a2a;
-border-radius:8px;padding:13px 16px;margin:16px 0;font-size:14.8px}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:34px 20px 60px;border-top:1px solid var(--line);margin-top:50px}
-@media(max-width:700px){.pan{width:100%}.col{min-width:190px}}
-</style></head><body>
+<link rel="stylesheet" href="style.css">
+</head><body>
 
 <header>
 <div class="kick">Черевачицкий приход · Кобринский уезд · Гродненская губерния</div>
 <h1>Род Туров: древо и находки</h1>
 <p class="sub">Тур, Барташук, Босак и Козел — четыре крестьянских рода из деревень Пески, Ходосы,
-Перки и Литвинки. Нажми на человека, чтобы увидеть, что о нём известно и откуда это взято.</p>
+Перки и Литвинки. Нажми на человека, чтобы увидеть, что о нём известно, откуда это взято и
+посмотреть сам скан метрики.</p>
 <div class="upd">Обновлено: <b id="upd"></b></div>
 </header>
 
 <nav>
-<a href="#tree">Древо</a><a href="#side">Боковые ветви</a><a href="#find">Находки</a>
+<a href="#tree">Древо</a><a href="#side">Боковые ветви</a>
+<a href="istoriya.html">История родов &rarr;</a>
+<a href="#find">Находки</a><a href="#scans">Все сканы</a>
 <a href="#films">Плёнки</a><a href="#letters">Запросы</a><a href="#log">Журнал</a>
 </nav>
 
 <main>
 <section id="tree">
 <h2>Древо</h2>
-<p class="blurb">Младшее поколение слева, предки правее. Данные о ныне живущих не публикуются.</p>
+<p class="blurb">Сверху — самый старший известный предок, вниз идут дети. Супруги стоят рядом,
+соединены знаком &#9901;. Братья и сёстры — в один ряд под общими родителями.
+Кружок у каждой ветки сворачивает и разворачивает потомков. Данные о ныне живущих не публикуются.</p>
 <div class="legend">
 <span><i class="mk doc"></i>есть документ</span>
 <span><i class="mk hyp"></i>гипотеза, документа нет</span>
 <span><i class="mk dna"></i>подтверждено ДНК</span>
 <span><i class="mk hid"></i>данные скрыты</span>
+<span><i class="mk scanmk"></i>есть скан метрики</span>
 </div>
 <div class="ctl">
 <button id="expand" class="btn">Развернуть всё</button>
-<button id="collapse" class="btn">Свернуть всё</button>
+<button id="collapse" class="btn">Свернуть до прямой линии</button>
 <input id="q" class="q" type="search" placeholder="Поиск по имени, деревне, фамилии…">
 <span id="qn" class="qn"></span>
 </div>
@@ -150,7 +47,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:34px 20px 60px;
 <section id="side">
 <h2>Боковые ветви и однофамильцы</h2>
 <p class="blurb">Люди того же прихода, чьё родство с прямой линией либо доказано вбок,
-либо пока не установлено.</p>
+либо пока не установлено. Внутри каждой группы связи тоже показаны деревом.</p>
 <div id="sides"></div>
 </section>
 
@@ -158,6 +55,15 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:34px 20px 60px;
 <h2>Находки</h2>
 <p class="blurb">Новые сверху. Опровергнутые версии остаются здесь же, чтобы не искать их заново.</p>
 <div id="findings"></div>
+</section>
+
+<section id="scans">
+<h2>Все сканы и документы</h2>
+<p class="blurb">Каждый скан, который есть в деле: метрики, надгробия, корабельные списки.
+Нажми на картинку — откроется в полном размере. Рядом — ссылка на саму запись на FamilySearch,
+чтобы посмотреть весь разворот книги своими глазами.</p>
+<div class="ctl"><input id="sq" class="q" type="search" placeholder="Поиск по сканам: год, фамилия, деревня…"><span id="sqn" class="qn"></span></div>
+<div id="gal" class="gal"></div>
 </section>
 
 <section id="films">
@@ -193,18 +99,81 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:34px 20px 60px;
 <script>
 document.getElementById('upd').textContent = UPDATED;
 const esc = s => String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- ссылки на источники и сканы ---------- */
+function fsLinks(p){ return (p.src||[]).filter(s=>s.u); }
+function imgsOf(p){
+ const out=(p.img||[]).map(i=>Object.assign({},i));
+ out.forEach(i=>{ if(!i.u){ const f=fsLinks(p)[0]; if(f) i.u=f.u; } });
+ return out;
+}
+const hasScan = id => (P[id]&&(P[id].img||[]).length>0);
+
+/* ---------- карточка ---------- */
 function card(id){const p=P[id]; if(!p) return '';
+ const sc = hasScan(id)?'<i class="mk scanmk" title="есть скан"></i>':'';
  return `<div class="p ${p.line||'oth'} ${p.st==='hyp'?'hyp':''}" data-id="${id}">
- <div class="n"><i class="mk ${p.st||'doc'}"></i>${esc(p.n)}</div>
+ <div class="n"><i class="mk ${p.st||'doc'}"></i>${esc(p.n)}${sc}</div>
  <div class="s">${esc(p.sub||'')}</div>${p.pl?`<div class="pl">${esc(p.pl)}</div>`:''}</div>`;}
+
+/* ---------- построение дерева ---------- */
+const spouses = id => (P[id].sp||[]).filter(x=>P[x]);
+function kidsOf(id){const t=new Set(P[id].ch||[]);
+ spouses(id).forEach(x=>(P[x].ch||[]).forEach(c=>t.add(c)));
+ return [...t].filter(x=>P[x]);}
+
+function node(id, seen, limit, depth){
+ if(!P[id]||seen.has(id)) return '';
+ seen.add(id);
+ const sps = spouses(id).filter(s=>!seen.has(s)&&(!limit||limit.has(s)));
+ sps.forEach(s=>seen.add(s));
+ let ch = kidsOf(id).filter(c=>!seen.has(c)&&(!limit||limit.has(c)));
+ const inner = ch.map(c=>node(c,seen,limit,depth+1)).filter(Boolean).join('');
+ const couple = card(id) + sps.map(s=>`<span class="eq">&#9901;</span>`+card(s)).join('');
+ const tg = inner?`<button class="kt" title="свернуть/развернуть потомков">&minus;</button>`:'';
+ return `<div class="node${depth>=3&&inner?' fold':''}">
+   <div class="couple">${couple}${tg}</div>
+   ${inner?`<div class="kids">${inner}</div>`:''}</div>`;
+}
+
+function rootsOf(ids){
+ const set=new Set(ids);
+ const hasParent=new Set();
+ ids.forEach(i=>{ kidsOf(i).forEach(c=>{ if(set.has(c)) hasParent.add(c); }); });
+ // супруг корня не корень
+ const out=[];
+ const taken=new Set();
+ ids.forEach(i=>{ if(hasParent.has(i)||taken.has(i)) return;
+   out.push(i); spouses(i).forEach(s=>{ if(set.has(s)) taken.add(s); }); });
+ return out.filter(i=>!taken.has(i));
+}
+
 const tw=document.getElementById('trees');
-TREE.forEach(b=>{let h=`<div class="tblock"><div class="ttitle">${esc(b.t)}</div><div class="cols">`;
- b.ids.forEach((g,i)=>{h+=`<div class="col"><div class="gl">${i===0?'младшие':'поколение '+i}</div>`+
-  g.map(card).join('')+'</div>';});
- tw.insertAdjacentHTML('beforeend',h+'</div></div>');});
+TREE.forEach(b=>{
+ const root=b.ids[b.ids.length-1][0];
+ const seen=new Set();
+ const h=node(root,seen,null,0);
+ const rest=b.ids.flat().filter(x=>!seen.has(x)&&P[x]);
+ tw.insertAdjacentHTML('beforeend',
+  `<div class="tblock"><div class="ttitle">${esc(b.t)}</div>
+   <div class="treewrap"><div class="tree">${h}</div></div>
+   ${rest.length?`<div class="chips">${rest.map(card).join('')}</div>`:''}</div>`);
+});
+
 const sw=document.getElementById('sides');
-SIDE.forEach(b=>{sw.insertAdjacentHTML('beforeend',
- `<div class="tblock"><div class="ttitle">${esc(b.t)}</div><div class="chips">${b.ids.map(card).join('')}</div></div>`);});
+SIDE.forEach(b=>{
+ const ids=b.ids.filter(x=>P[x]);
+ const limit=new Set(ids);
+ const seen=new Set();
+ const parts=rootsOf(ids).map(r=>node(r,seen,limit,0)).filter(Boolean);
+ const rest=ids.filter(x=>!seen.has(x));
+ sw.insertAdjacentHTML('beforeend',
+  `<div class="tblock"><div class="ttitle">${esc(b.t)}</div>
+   ${parts.length?`<div class="treewrap"><div class="tree">${parts.join('')}</div></div>`:''}
+   ${rest.length?`<div class="chips">${rest.map(card).join('')}</div>`:''}</div>`);
+});
+
+/* ---------- находки, плёнки, письма, журнал ---------- */
 const fw=document.getElementById('findings');
 FINDINGS.forEach(f=>fw.insertAdjacentHTML('beforeend',
  `<div class="f ${f.k==='plus'?'':f.k}"><div class="d">${esc(f.d)}</div>
@@ -220,16 +189,56 @@ CHANGELOG.forEach(c=>cw.insertAdjacentHTML('beforeend',
  `<div class="cl"><div class="d">${esc(c.d)}</div><ul>${c.items.map(i=>
   `<li><span class="${i.k}">${i.k==='add'?'добавлено':i.k==='del'?'удалено':'исправлено'}</span>${esc(i.x)}</li>`).join('')}</ul></div>`));
 
+/* ---------- галерея всех сканов ---------- */
+const gw=document.getElementById('gal');
+const galItems=[];
+Object.values(P).forEach(p=>imgsOf(p).forEach(i=>galItems.push({p:p,i:i})));
+const galSeen=new Set();
+galItems.forEach(g=>{
+ const key=g.i.s+'|'+g.p.id; if(galSeen.has(key))return; galSeen.add(key);
+ gw.insertAdjacentHTML('beforeend',
+  `<figure class="gi" data-k="${esc((g.p.n+' '+(g.p.pl||'')+' '+g.i.c+' '+g.i.s).toLowerCase())}">
+   <a href="${g.i.s}" target="_blank" rel="noopener"><img src="${g.i.s}" loading="lazy" alt=""></a>
+   <figcaption><b data-go="${g.p.id}">${esc(g.p.n)}</b><br>${esc(g.i.c)}<br>
+   <a href="${g.i.s}" target="_blank" rel="noopener">скан в полном размере</a>
+   ${g.i.f?` · <a href="${g.i.f}" target="_blank" rel="noopener">весь разворот книги</a>`:''}
+   ${g.i.u?` · <a href="${g.i.u}" target="_blank" rel="noopener">запись на FamilySearch</a>`:''}
+   </figcaption></figure>`);
+});
+if(typeof DOCS!=='undefined')DOCS.forEach(d=>{
+ gw.insertAdjacentHTML('beforeend',
+  `<figure class="gi" data-k="${esc((d.c+' '+d.s).toLowerCase())}">
+   <a href="${d.s}" target="_blank" rel="noopener"><img src="${d.s}" loading="lazy" alt=""></a>
+   <figcaption><b>Документ без привязки к человеку</b><br>${esc(d.c)}<br>
+   <a href="${d.s}" target="_blank" rel="noopener">скан в полном размере</a>
+   ${d.u?` · <a href="${d.u}" target="_blank" rel="noopener">запись на FamilySearch</a>`:''}
+   </figcaption></figure>`);});
+const sq=document.getElementById('sq'),sqn=document.getElementById('sqn');
+sq.oninput=()=>{const v=sq.value.trim().toLowerCase();let n=0;
+ document.querySelectorAll('.gi').forEach(e=>{const ok=!v||e.dataset.k.includes(v);
+  e.style.display=ok?'':'none'; if(ok)n++;});
+ sqn.textContent=v?`показано: ${n}`:'';};
 
+/* ---------- сворачивание ---------- */
 document.querySelectorAll('.ttitle').forEach(t=>{
  t.insertAdjacentHTML('afterbegin','<span class="tg">&minus;</span>');
  t.onclick=()=>{const b=t.parentElement;b.classList.toggle('fold');
   t.querySelector('.tg').innerHTML=b.classList.contains('fold')?'+':'&minus;';};});
-function foldAll(v){document.querySelectorAll('.tblock').forEach(b=>{
- b.classList.toggle('fold',v);const g=b.querySelector('.tg');if(g)g.innerHTML=v?'+':'&minus;';});}
+document.addEventListener('click',e=>{const k=e.target.closest('.kt');
+ if(!k)return; e.stopPropagation();
+ const n=k.closest('.node'); n.classList.toggle('fold');
+ k.innerHTML=n.classList.contains('fold')?'+':'&minus;';});
+function foldAll(v){
+ document.querySelectorAll('.node').forEach(n=>{
+  if(!n.querySelector(':scope > .kids'))return;
+  n.classList.toggle('fold',v);
+  const k=n.querySelector(':scope > .couple > .kt'); if(k)k.innerHTML=v?'+':'&minus;';});
+ document.querySelectorAll('.tblock').forEach(b=>{b.classList.remove('fold');
+  const g=b.querySelector('.tg'); if(g)g.innerHTML='&minus;';});}
 document.getElementById('expand').onclick=()=>foldAll(false);
 document.getElementById('collapse').onclick=()=>foldAll(true);
 
+/* ---------- поиск по людям ---------- */
 const qi=document.getElementById('q'),qn=document.getElementById('qn');
 function hay(id){const p=P[id];if(!p)return '';
  return [p.n,p.sub,p.pl,...(p.facts||[])].join(' ').toLowerCase();}
@@ -239,10 +248,13 @@ qi.oninput=()=>{const v=qi.value.trim().toLowerCase();
  let n=0;const seen=new Set();
  cards.forEach(c=>{const ok=hay(c.dataset.id).includes(v);
   c.classList.toggle('dim',!ok);c.classList.toggle('hit',ok);
+  if(ok){ let n2=c.closest('.node'); while(n2){n2.classList.remove('fold');
+    const k=n2.querySelector(':scope > .couple > .kt'); if(k)k.innerHTML='&minus;';
+    n2=n2.parentElement&&n2.parentElement.closest('.node');} }
   if(ok&&!seen.has(c.dataset.id)){seen.add(c.dataset.id);n++;}});
- if(n)foldAll(false);
  qn.textContent=n?`найдено: ${n}`:'ничего не найдено';};
 
+/* ---------- панель человека ---------- */
 const ov=document.getElementById('ov'),pan=document.getElementById('pan'),pc=document.getElementById('pc');
 function who(id){const p=P[id];if(!p)return;
  const rel=[]; (p.sp||[]).forEach(s=>P[s]&&rel.push(['супруг(а)',s]));
@@ -252,12 +264,20 @@ function who(id){const p=P[id];if(!p)return;
  if(p.facts&&p.facts.length)h+=`<h4>Что известно</h4><ul>${p.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
  if(rel.length)h+=`<h4>Родственные связи</h4><div class="rel">${rel.map(r=>
    `<b data-go="${r[1]}">${r[0]}: ${esc(P[r[1]].n)}</b>`).join('')}</div>`;
+ const im=imgsOf(p);
+ if(im.length)h+=`<h4>Сканы документов</h4>`+im.map(i=>
+   `<a href="${i.s}" target="_blank" rel="noopener"><img src="${i.s}" alt="" loading="lazy"></a>
+    <div class="cap">${esc(i.c)}<br>
+    <a href="${i.f||i.s}" target="_blank" rel="noopener">${i.f?'открыть весь разворот книги':'открыть скан целиком'}</a>
+    ${i.u?` · <a href="${i.u}" target="_blank" rel="noopener">эта запись на FamilySearch</a>`:''}
+    </div>`).join('');
  if(p.src&&p.src.length)h+=`<h4>Источники</h4><ul class="srcl">${p.src.map(s=>
-   `<li>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join('')}</ul>`;
- if(p.img&&p.img.length)h+=`<h4>Документы</h4>`+p.img.map(i=>
-   `<a href="${i.s}" target="_blank"><img src="${i.s}" alt="" loading="lazy"></a><div class="cap">${esc(i.c)}</div>`).join('');
+   `<li>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>
+     <div class="hint">ссылка открывает запись в коллекции FamilySearch — там же кадр книги</div>`:esc(s.t)}</li>`).join('')}</ul>`;
+ else h+=`<h4>Источники</h4><p class="cap">Отдельного документа на этого человека пока нет — он известен только по упоминаниям в метриках родни.</p>`;
  pc.innerHTML=h;ov.classList.add('on');pan.classList.add('on');pan.scrollTop=0;}
 document.addEventListener('click',e=>{
+ if(e.target.closest('a'))return;
  const c=e.target.closest('.p');if(c){who(c.dataset.id);return;}
  const g=e.target.closest('[data-go]');if(g){who(g.dataset.go);return;}});
 function shut(){ov.classList.remove('on');pan.classList.remove('on');}
