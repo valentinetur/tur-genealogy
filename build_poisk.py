@@ -85,6 +85,15 @@ font:11px ui-sans-serif,-apple-system,sans-serif;color:var(--mut);letter-spacing
 text-transform:uppercase;letter-spacing:.08em}
 .q code{font-size:12px;background:#f0ece3;padding:1px 5px;border-radius:3px;word-break:break-all}
 .nx{margin:.6em 0 0;font-size:14px;color:var(--ink);border-top:1px dashed var(--line);padding-top:.55em}
+.pulse{display:inline-flex;align-items:center;gap:9px;margin:14px auto 0;padding:9px 16px;
+background:var(--card);border:1px solid var(--line);border-radius:22px;
+font:13px ui-sans-serif,-apple-system,sans-serif;color:var(--ink);max-width:92%}
+.pulse .dot{width:9px;height:9px;border-radius:50%;background:var(--bos);flex:none;
+animation:bp 1.6s ease-in-out infinite}
+.pulse.cold .dot{background:var(--mut);animation:none}
+.pulse b{font-weight:600}
+.pulse .ago{color:var(--mut)}
+@keyframes bp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
 </style></head>
 <body>
 <header>
@@ -93,7 +102,8 @@ text-transform:uppercase;letter-spacing:.08em}
 <p class="sub">Каждая строка — один поиск: куда полез, что спрашивал, нашлось или нет.
 Пустые и отведённые поиски здесь тоже стоят, и это не мусор: они говорят, куда больше не ходить.
 Журнал ведётся в рабочем файле <code>search-log.csv</code>, страница собирается из него.</p>
-<p class="upd">обновлено: UPDSTAMP · всего поисков: TOTALN</p>
+<p class="upd">страница собрана: UPDSTAMP · всего поисков: TOTALN</p>
+<div id="pulse" class="pulse"><span class="dot"></span><span id="pulsetxt">проверяю пульс…</span></div>
 </header>
 <nav>
 <a href="index.html">&larr; Древо</a>
@@ -105,6 +115,24 @@ text-transform:uppercase;letter-spacing:.08em}
 <div style="text-align:center;margin:0 0 22px">COUNTERS</div>
 CARDS
 </main>
+<script>
+function ago(ms){var s=Math.round(ms/1000);
+ if(s<60)return s+" сек назад";
+ var m=Math.round(s/60); if(m<60)return m+" мин назад";
+ var h=Math.round(m/60); return h+" ч назад";}
+function pulse(){
+ fetch("status.json?x="+Date.now()).then(function(r){return r.json()}).then(function(d){
+  var box=document.getElementById("pulse"), t=document.getElementById("pulsetxt");
+  var p=d.ts.match(/(\d+)\.(\d+)\.(\d+), (\d+):(\d+):(\d+)/);
+  var age=p?Date.now()-new Date(+p[3],+p[2]-1,+p[1],+p[4],+p[5],+p[6]).getTime():0;
+  box.className="pulse"+(age>240000?" cold":"");
+  t.innerHTML=(age>240000?"последний сигнал ":"")+"<b>"+d.doing+"</b> <span class=ago>· "+ago(age)+" · поисков "+d.searches+"</span>";
+ }).catch(function(){
+  document.getElementById("pulsetxt").textContent="пульса нет — сейчас я не работаю";
+  document.getElementById("pulse").className="pulse cold";});
+}
+pulse(); setInterval(pulse,20000);
+</script>
 </body></html>
 """
 
