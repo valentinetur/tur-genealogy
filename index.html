@@ -18,13 +18,26 @@
 <nav>
 <a href="#tree">Древо</a><a href="#side">Боковые ветви</a>
 <a href="istoriya.html">История родов &rarr;</a>
-<a href="#find">Находки</a><a href="#scans">Все сканы</a>
+<a href="#rod">Родословная</a><a href="#find">Находки</a><a href="#scans">Все сканы</a>
 <a href="#films">Плёнки</a><a href="#letters">Запросы</a><a href="#log">Журнал</a>
 </nav>
 
 <main>
+<section id="rod">
+<h2>Родословная одним древом</h2>
+<p class="blurb">Снизу — Валентин, вверх расходятся обе линии каждого предка: отцовская и
+материнская. Туры, Босаки, Барташуки, Копылы, Козелы и все остальные фамилии стоят здесь
+не отдельными таблицами, а на своих местах в одном дереве. У женщин указана девичья фамилия.
+Красной рамкой помечены предки, чьи родители ещё не найдены — это и есть наш фронт работ.</p>
+<div class="ctl">
+<button id="aexp" class="btn">Развернуть всё</button>
+<button id="acol" class="btn">Свернуть до четырёх колен</button>
+</div>
+<div id="rodtree"></div>
+</section>
+
 <section id="tree">
-<h2>Древо</h2>
+<h2>Древо по линиям</h2>
 <p class="blurb">Сверху — самый старший известный предок, вниз идут дети. Супруги стоят рядом,
 соединены знаком &#9901;. Братья и сёстры — в один ряд под общими родителями.
 Кружок у каждой ветки сворачивает и разворачивает потомков. Данные о ныне живущих не публикуются.</p>
@@ -147,6 +160,52 @@ function rootsOf(ids){
    out.push(i); spouses(i).forEach(s=>{ if(set.has(s)) taken.add(s); }); });
  return out.filter(i=>!taken.has(i));
 }
+
+/* ---------- восходящее древо (родословная) ---------- */
+const PAR={};
+for(const id in P){ (P[id].ch||[]).forEach(c=>{ (PAR[c]=PAR[c]||[]).push(id); }); }
+const parentsOf = id => (PAR[id]||[]).filter(x=>P[x]);
+
+function acard(id, role){
+ const p=P[id]; if(!p) return '';
+ const sc = hasScan(id)?'<i class="mk scanmk" title="есть скан"></i>':'';
+ const open = parentsOf(id).length? '' : ' noparents';
+ return `<div class="p ${p.line||'oth'} ${p.st==='hyp'?'hyp':''}${open}" data-id="${id}">
+ <div class="n"><i class="mk ${p.st||'doc'}"></i>${esc(p.n)}${sc}</div>
+ <div class="s">${esc(p.sub||'')}</div>${p.pl?`<div class="pl">${esc(p.pl)}</div>`:''}
+ ${role?`<div class="role">${role}</div>`:''}</div>`;
+}
+
+function anode(id, depth, seen){
+ if(!P[id]||seen.has(id)) return '';
+ seen.add(id);
+ const sps = spouses(id).filter(s=>!seen.has(s));
+ sps.forEach(s=>seen.add(s));
+ const members=[id].concat(sps);
+ const ups=[];
+ members.forEach(m=>{ parentsOf(m).forEach(pp=>{ const h=anode(pp,depth+1,seen); if(h) ups.push(h); }); });
+ const couple = acard(id) + sps.map(s=>'<span class="eq">&#9901;</span>'+acard(s)).join('');
+ const tg = ups.length?`<button class="at" title="свернуть/развернуть предков">&minus;</button>`:'';
+ return `<div class="anode${depth>=4&&ups.length?' afold':''}">
+   ${ups.length?`<div class="aparents">${ups.join('')}</div>`:''}
+   <div class="acouple">${couple}${tg}</div></div>`;
+}
+
+(function(){
+ const root = Object.keys(P).find(k=>P[k].n==='Валентин Тур') || 'valentin';
+ const box=document.getElementById('rodtree');
+ if(box&&P[root]) box.innerHTML='<div class="treewrap"><div class="tree arod">'+anode(root,0,new Set())+'</div></div>';
+ const ex=document.getElementById('aexp'), co=document.getElementById('acol');
+ if(ex) ex.onclick=()=>document.querySelectorAll('#rodtree .anode').forEach(n=>n.classList.remove('afold'));
+ if(co) co.onclick=()=>document.querySelectorAll('#rodtree .anode').forEach((n,i)=>{
+   let d=0,q=n; while(q.parentElement){ if(q.parentElement.classList.contains('aparents')) d++; q=q.parentElement; }
+   if(d>=4&&n.querySelector('.aparents')) n.classList.add('afold'); });
+ document.addEventListener('click',e=>{
+   const b=e.target.closest('.at'); if(!b) return;
+   e.stopPropagation(); const n=b.closest('.anode'); n.classList.toggle('afold');
+   b.innerHTML = n.classList.contains('afold')?'+':'&minus;';
+ },true);
+})();
 
 const tw=document.getElementById('trees');
 TREE.forEach(b=>{

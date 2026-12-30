@@ -161,3 +161,23 @@ font-style:normal;margin-top:7px}
 .toc a:hover{text-decoration:underline}
 
 @media(max-width:700px){.pan{width:100%}.p{min-width:150px;font-size:13px}.story{font-size:16.6px}}
+
+/* ===== восходящее древо (родословная) ===== */
+.arod{padding-top:8px}
+.anode{display:flex;flex-direction:column;align-items:center;position:relative;padding:0 10px}
+.aparents{display:flex;justify-content:center;align-items:flex-end;position:relative;padding-bottom:30px}
+.aparents:after{content:"";position:absolute;bottom:14px;left:50%;width:2px;height:16px;background:var(--line)}
+.aparents > .anode{position:relative}
+.aparents > .anode:before{content:"";position:absolute;bottom:-30px;left:50%;width:2px;height:30px;background:var(--line)}
+.aparents > .anode:after{content:"";position:absolute;bottom:-30px;left:0;right:0;height:2px;background:var(--line)}
+.aparents > .anode:first-child:after{left:50%}
+.aparents > .anode:last-child:after{right:50%}
+.aparents > .anode:only-child:after{display:none}
+.acouple{display:flex;align-items:center;position:relative}
+.anode.afold > .aparents{display:none}
+.at{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:22px;height:22px;
+ border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+ font-size:14px;line-height:1;cursor:pointer;z-index:3;padding:0}
+.at:hover{background:var(--accent);color:#fff}
+.p.noparents{border-color:#c0392b;box-shadow:0 0 0 1px rgba(192,57,43,.25)}
+.role{font-size:11px;color:var(--muted);margin-top:2px}
