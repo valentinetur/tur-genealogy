@@ -43,7 +43,7 @@ def card(pid, p, subject=False):
     role = p["rel"] or ("предмет исследования" if subject else "родство не установлено")
     name = E(p["n"])
     if p.get("pl"):
-        name += "<br>" + E(p["pl"])
+        name += "<br>\n" + E(p["pl"])
     return ("<a %s>\n"
             "  <span class=\"person-role\">%s</span>\n"
             "  <bdi class=\"person-name\" dir=\"auto\">%s</bdi>\n"
