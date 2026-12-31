@@ -512,6 +512,9 @@ function who(id){const p=P[id];if(!p)return;
  Object.values(P).forEach(q=>{if((q.ch||[]).includes(id))rel.push(['родитель',q.id]);});
  let h=`<h3>${esc(p.n)}</h3><div class="meta">${esc(p.sub||'')}${p.pl?' · '+esc(p.pl):''}</div>`;
  if(p.facts&&p.facts.length)h+=`<h4>Что известно</h4><ul>${p.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+ if(p.nv&&p.nv.length)h+=`<h4>Как записывали имя</h4><ul>${p.nv.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+ if(p.rl&&p.rl.length)h+=`<h4>Где ещё встречается</h4><ul>${p.rl.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+ if(p.q&&p.q.length)h+=`<h4>Что ещё можно найти</h4><ul>${p.q.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
  if(rel.length)h+=`<h4>Родственные связи</h4><div class="rel">${rel.map(r=>
    `<b data-go="${r[1]}">${r[0]}: ${esc(P[r[1]].n)}</b>`).join('')}</div>`;
  const im=imgsOf(p);
