@@ -142,3 +142,7 @@ out = (TPL.replace('UPDSTAMP', datetime.datetime.now().strftime('%d.%m.%Y, %H:%M
           .replace('CARDS', '\n'.join(cards)))
 open(OUT, 'w', encoding='utf-8').write(out)
 print('poisk.html: %d байт | %d поисков' % (len(out.encode('utf-8')), len(rows)))
+
+# Проставляем версию у data.js, чтобы браузер не показывал старое дерево из кеша.
+import subprocess
+subprocess.run(['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stamp.py')])
